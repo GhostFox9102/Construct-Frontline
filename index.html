@@ -1,6 +1,6 @@
 <!DOCTYPE html>
 <!--
-  Construct Frontline (构装前线) — Norvinsk Special Controlled Zone (v0.1.6)
+  Construct Frontline (构装前线) — Norvinsk Special Controlled Zone (v0.1.65)
   Site: https://constructfrontline.ghostfoxdev.top/
   Dual-Track Open-Source License:
     - Source Code & Scripts (HTML/CSS/JS/Python/SVG): MIT License (see ./LICENSE-CODE.md)
@@ -93,7 +93,8 @@
     min-height: 0;
     position: relative;
   }
-  .workspace.collapsed { grid-template-columns: 1fr 0px; }
+  .workspace.collapsed { grid-template-columns: 1fr; }
+  .workspace.collapsed aside { display: none; }
 
   /* Map Stage */
   .stage {
@@ -358,7 +359,7 @@
     .layers-panel::-webkit-scrollbar { display: none; }
     .l-chip { flex: 0 0 auto; }
     .workspace { grid-template-columns: 1fr; grid-template-rows: 52% 48%; }
-    .workspace.collapsed { grid-template-columns: 1fr; grid-template-rows: 100% 0%; }
+    .workspace.collapsed { grid-template-columns: 1fr; grid-template-rows: 1fr; }
     aside { border-left: none; border-top: 1px solid var(--border); }
     .minimap-wrap { display: none; }
     .hud-bl { left: 8px; bottom: max(10px, env(safe-area-inset-bottom)); gap: 6px; }
@@ -548,8 +549,8 @@
       <span class="sub">С.О.У.Р.С.Е. // NORVINSK-CHERNOBYL CORRIDOR</span>
     </div>
     <div class="hdr-actions">
-      <button class="btn mode-on" id="modePaper" type="button">塔科夫军用纸图</button>
-      <button class="btn" id="modeSat" type="button">卫星战术图</button>
+      <button class="btn mode-on" id="modeSat" type="button">潜行者卫星战术图</button>
+      <button class="btn" id="modePaper" type="button">塔科夫军用纸图</button>
       <button class="btn" id="mode3d" type="button">3D 军事地形沙盘</button>
       <button class="btn" id="btnRuler" type="button">测距工具</button>
       <button class="btn" id="btnReset" type="button">重置视图</button>
@@ -632,7 +633,7 @@ const W = 2400, H = 1600;
 const M_PER_UNIT = 25; // 60 x 40 km = 2,400 km² (5x5 km grid)
 
 const state = {
-  mode: 'paper', // 'paper' | 'sat' | '3d'
+  mode: 'sat', // 'sat' (STALKER PDA) | 'paper' (Tarkov) | '3d'
   selectedId: 'poi_era_square',
   tab: 'dossier',
   filter: 'all',
@@ -1630,7 +1631,7 @@ function setMeasuring(on) {
   rulerBanner.style.display = on ? 'block' : 'none';
   render();
 }
-btnRuler.addEventListener('click', () => { if (state.mode === '3d') setViewMode('paper'); setMeasuring(!state.measuring); });
+btnRuler.addEventListener('click', () => { if (state.mode === '3d') setViewMode('sat'); setMeasuring(!state.measuring); });
 
 document.getElementById('btnReset').addEventListener('click', () => { if (state.mode === '3d') sand3d.setPreset('overview'); else fitToScreen(); });
 document.getElementById('zoomFit').addEventListener('click', fitToScreen);
@@ -1639,11 +1640,33 @@ document.getElementById('zoomOut').addEventListener('click', () => zoomAtCenter(
 
 const workspace = document.getElementById('workspace');
 const btnToggleAside = document.getElementById('btnToggleAside');
+
+function syncViewportAfterLayout(autoFit) {
+  requestAnimationFrame(() => {
+    resizeCanvas();
+    if (state.mode === '3d') {
+      sand3d.resize();
+    } else if (autoFit) {
+      fitToScreen();
+    }
+  });
+}
+
+function setArchiveCollapsed(collapsed) {
+  workspace.classList.toggle('collapsed', collapsed);
+  btnToggleAside.textContent = collapsed ? '展开档案' : '收起档案';
+  syncViewportAfterLayout(true);
+}
+
 btnToggleAside.addEventListener('click', () => {
-  const c = workspace.classList.toggle('collapsed');
-  btnToggleAside.textContent = c ? '展开档案' : '收起档案';
-  setTimeout(() => { resizeCanvas(); if (state.mode === '3d') sand3d.resize(); }, 40);
+  setArchiveCollapsed(!workspace.classList.contains('collapsed'));
 });
+if (typeof ResizeObserver !== 'undefined') {
+  new ResizeObserver(() => {
+    resizeCanvas();
+    if (state.mode === '3d') sand3d.resize();
+  }).observe(stage);
+}
 
 function zoomAt(sx, sy, factor) {
   const [wx, wy] = screenToWorld(sx, sy);
@@ -1686,10 +1709,7 @@ function openDrawerOnMobileIfCollapsed() {
   if (window.innerWidth <= 920) {
     const ws = document.getElementById('workspace');
     if (ws && ws.classList.contains('collapsed')) {
-      ws.classList.remove('collapsed');
-      const btn = document.getElementById('btnToggleAside');
-      if (btn) btn.textContent = '收起档案';
-      setTimeout(() => { resizeCanvas(); if (state.mode === '3d') sand3d.resize(); }, 60);
+      setArchiveCollapsed(false);
     }
   }
 }
