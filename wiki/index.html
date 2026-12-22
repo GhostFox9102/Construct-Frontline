@@ -1,0 +1,758 @@
+<!DOCTYPE html>
+<!--
+  Construct Frontline (构装前线) — Norvinsk Special Controlled Zone (v0.1.6)
+  Site: https://constructfrontline.ghostfoxdev.top/
+  Dual-Track Open-Source License:
+    - Source Code & Scripts (HTML/CSS/JS/Python/SVG): MIT License (see ./LICENSE-CODE.md)
+    - Worldbuilding Lore & Setting Texts (wiki/**/*.md & lore copy): CC BY-NC-SA 4.0 (see ./LICENSE-CONTENT.md)
+-->
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>构装前线 · 诺文斯克战术百科 (NSCZ WIKI)</title>
+<style>
+  :root {
+    --bg: #0f1311;
+    --panel: #151a17;
+    --panel-2: #1a211d;
+    --border: #2c3730;
+    --border-hi: #48594e;
+    --text: #dfe6de;
+    --muted: #849488;
+    --accent: #d87a34;
+    --accent-soft: rgba(216, 122, 52, 0.16);
+    --green: #6eb87a;
+    --cob: #58a6c4;
+    --cob-soft: rgba(88, 166, 196, 0.14);
+    --ward: #d4574e;
+    --ward-soft: rgba(212, 87, 78, 0.14);
+    --purple: #b07be0;
+    --yellow: #d9b64e;
+    --mono: "JetBrains Mono", "Consolas", "Courier New", monospace;
+    --sans: -apple-system, BlinkMacSystemFont, "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", sans-serif;
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; -webkit-tap-highlight-color: transparent; }
+  html, body { height: 100%; background: var(--bg); color: var(--text); font-family: var(--sans); line-height: 1.7; overflow: hidden; overscroll-behavior: none; }
+  ::-webkit-scrollbar { width: 7px; height: 7px; }
+  ::-webkit-scrollbar-track { background: var(--bg); }
+  ::-webkit-scrollbar-thumb { background: var(--border); border-radius: 3px; }
+  ::-webkit-scrollbar-thumb:hover { background: var(--border-hi); }
+
+  .shell { display: grid; grid-template-rows: auto 1fr; height: 100vh; height: 100dvh; overflow: hidden; }
+  header {
+    display: flex; align-items: center; justify-content: space-between; gap: 10px;
+    padding: 8px 14px; background: var(--panel); border-bottom: 1px solid var(--border);
+    z-index: 30; flex-wrap: wrap;
+  }
+  .brand { display: flex; align-items: center; gap: 10px; min-width: 0; }
+  .badge {
+    font-family: var(--mono); font-size: 11px; font-weight: 700; color: var(--accent);
+    border: 1px solid var(--accent); background: var(--accent-soft); padding: 2px 7px;
+    letter-spacing: 0.08em; white-space: nowrap; cursor: default; user-select: none;
+  }
+  header h1 { font-size: 14.5px; font-weight: 700; letter-spacing: 0.04em; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; cursor: pointer; }
+  header .sub { font-family: var(--mono); font-size: 10.5px; color: var(--muted); white-space: nowrap; }
+  .hdr-actions { display: flex; align-items: center; gap: 6px; flex-wrap: wrap; }
+  .btn {
+    display: inline-flex; align-items: center; gap: 5px;
+    background: var(--panel-2); border: 1px solid var(--border); color: var(--text);
+    padding: 4px 10px; font-size: 11.5px; border-radius: 3px; text-decoration: none; cursor: pointer;
+    white-space: nowrap; transition: all 0.14s; font-family: var(--sans); touch-action: manipulation;
+  }
+  .btn:hover { border-color: var(--accent); color: var(--accent); }
+  .btn-primary { background: var(--accent); border-color: var(--accent); color: #111; font-weight: 700; }
+  .btn-primary:hover { color: #000; filter: brightness(1.06); }
+  .mobile-menu { display: none; }
+
+  /* Active faction pill (only shown when player unlocked COB or WARD) */
+  .faction-pill {
+    display: none; align-items: center; gap: 6px; padding: 3px 9px; border-radius: 3px;
+    font-family: var(--mono); font-size: 11px; font-weight: 700; cursor: pointer; border: 1px solid;
+  }
+  .faction-pill svg { width: 16px; height: 16px; }
+  .faction-pill.cob { display: inline-flex; background: var(--cob-soft); border-color: var(--cob); color: #9cd4ea; }
+  .faction-pill.ward { display: inline-flex; background: var(--ward-soft); border-color: var(--ward); color: #f5a69f; }
+
+  .workspace { display: grid; grid-template-columns: 276px 1fr; min-height: 0; overflow: hidden; position: relative; }
+  nav {
+    background: var(--panel); border-right: 1px solid var(--border);
+    display: flex; flex-direction: column; min-height: 0; overflow: hidden;
+  }
+  .search-wrap { padding: 10px 12px; border-bottom: 1px solid var(--border); background: rgba(0,0,0,0.14); }
+  #searchInput {
+    width: 100%; background: var(--panel-2); border: 1px solid var(--border); border-radius: 3px;
+    color: var(--text); padding: 7px 10px; font-size: 12.5px; outline: none; font-family: var(--sans);
+  }
+  #searchInput:focus { border-color: var(--accent); }
+  .nav-list { flex: 1; overflow-y: auto; padding: 8px 8px 18px; }
+  .cat-title {
+    font-size: 10.5px; font-family: var(--mono); color: var(--accent); letter-spacing: 0.08em;
+    padding: 11px 8px 4px; text-transform: uppercase; font-weight: 700;
+    border-bottom: 1px solid rgba(44,55,48,0.55); margin-bottom: 4px;
+  }
+  .nav-item {
+    display: flex; align-items: center; gap: 7px; width: 100%; text-align: left;
+    background: transparent; border: 1px solid transparent; border-radius: 3px;
+    color: var(--text); padding: 6px 8px; font-size: 12.5px; cursor: pointer; margin-bottom: 2px;
+    transition: background 0.12s, border-color 0.12s; touch-action: manipulation;
+  }
+  .nav-item:hover { background: rgba(255,255,255,0.04); border-color: rgba(72,89,78,0.45); }
+  .nav-item.active { background: var(--accent-soft); border-color: var(--accent); color: #fff; font-weight: 600; }
+  .nav-code { font-family: var(--mono); font-size: 10px; color: var(--muted); flex-shrink: 0; min-width: 46px; }
+  .nav-item.active .nav-code { color: var(--accent); }
+
+  /* Subtle hidden auth trigger at bottom of sidebar */
+  .sidebar-foot {
+    padding: 8px 12px; border-top: 1px solid var(--border); background: rgba(0,0,0,0.22);
+    display: flex; align-items: center; justify-content: space-between; font-family: var(--mono); font-size: 10px; color: #5d6e63;
+  }
+  #secretAuthBtn {
+    background: none; border: 1px solid transparent; color: #677a6d; font-family: var(--mono);
+    font-size: 10px; cursor: pointer; padding: 2px 5px; border-radius: 2px; transition: all 0.15s;
+  }
+  #secretAuthBtn:hover { color: var(--accent); border-color: rgba(216,122,52,0.45); background: rgba(216,122,52,0.08); }
+
+  main {
+    overflow-y: auto; padding: 24px 30px 64px; scroll-behavior: smooth;
+    background:
+      radial-gradient(circle at 82% 8%, rgba(216,122,52,0.06) 0%, transparent 45%),
+      linear-gradient(rgba(255,255,255,0.015) 1px, transparent 1px),
+      linear-gradient(90deg, rgba(255,255,255,0.015) 1px, transparent 1px),
+      var(--bg);
+    background-size: auto, 32px 32px, 32px 32px, auto;
+  }
+
+  /* Game Wiki Portal Home */
+  .portal { max-width: 1080px; margin: 0 auto; }
+  .hero-banner {
+    background: linear-gradient(135deg, rgba(21,26,23,0.96), rgba(26,33,29,0.92));
+    border: 1px solid var(--border); border-left: 4px solid var(--accent);
+    border-radius: 4px; padding: 22px 24px; margin-bottom: 20px;
+    display: grid; grid-template-columns: 1fr auto; gap: 20px; align-items: center;
+  }
+  .hero-kicker { font-family: var(--mono); font-size: 11px; color: var(--accent); letter-spacing: 0.12em; margin-bottom: 6px; }
+  .hero-banner h2 { font-size: 24px; color: #f3f7f3; margin-bottom: 8px; letter-spacing: 0.03em; }
+  .hero-banner p { font-size: 13.5px; color: var(--muted); max-width: 640px; }
+  .hero-logos { display: flex; gap: 14px; align-items: center; }
+  .emblem-card {
+    display: flex; flex-direction: column; align-items: center; gap: 4px;
+    padding: 8px 10px; background: rgba(0,0,0,0.28); border: 1px solid var(--border); border-radius: 4px;
+    cursor: pointer; transition: border-color 0.15s, transform 0.15s;
+  }
+  .emblem-card:hover { border-color: var(--accent); transform: translateY(-2px); }
+  .emblem-card svg { width: 52px; height: 52px; }
+  .emblem-card span { font-family: var(--mono); font-size: 10px; color: var(--muted); }
+
+  .stats-strip {
+    display: grid; grid-template-columns: repeat(4, 1fr); gap: 10px; margin-bottom: 22px;
+  }
+  .stat-box {
+    background: var(--panel); border: 1px solid var(--border); border-radius: 4px; padding: 11px 14px;
+  }
+  .stat-val { font-family: var(--mono); font-size: 17px; font-weight: 700; color: #f0e6d8; }
+  .stat-lbl { font-size: 11.5px; color: var(--muted); margin-top: 2px; }
+
+  .sec-hd {
+    font-family: var(--mono); font-size: 12px; color: var(--accent); letter-spacing: 0.08em;
+    margin: 22px 0 10px; display: flex; align-items: center; gap: 8px;
+  }
+  .sec-hd::after { content: ""; flex: 1; height: 1px; background: var(--border); }
+
+  .cat-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 12px; }
+  .cat-card {
+    background: var(--panel); border: 1px solid var(--border); border-radius: 4px; padding: 14px 16px;
+    cursor: pointer; transition: all 0.15s; display: flex; flex-direction: column; gap: 6px;
+  }
+  .cat-card:hover { border-color: var(--accent); background: var(--panel-2); transform: translateY(-1px); }
+  .cat-card-top { display: flex; justify-content: space-between; align-items: center; }
+  .cat-card h3 { font-size: 15px; color: #f0f4f0; }
+  .cat-count { font-family: var(--mono); font-size: 10.5px; color: var(--accent); background: var(--accent-soft); padding: 1px 6px; border-radius: 2px; }
+  .cat-card p { font-size: 12.5px; color: var(--muted); line-height: 1.5; }
+
+  .feat-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 10px; }
+  .feat-card {
+    background: var(--panel); border: 1px solid var(--border); border-radius: 4px; padding: 12px;
+    cursor: pointer; transition: border-color 0.15s;
+  }
+  .feat-card:hover { border-color: var(--accent); }
+  .feat-code { font-family: var(--mono); font-size: 10.5px; color: var(--accent); margin-bottom: 4px; }
+  .feat-title { font-size: 13.5px; font-weight: 700; color: #eef3ee; margin-bottom: 4px; }
+  .feat-desc { font-size: 11.5px; color: var(--muted); }
+
+  /* Game Wiki 2-Column Article + Infobox */
+  .article-shell {
+    max-width: 1120px; margin: 0 auto;
+    display: grid; grid-template-columns: minmax(0, 1fr) 300px; gap: 24px; align-items: start;
+  }
+  .article-shell.no-box { grid-template-columns: minmax(0, 880px); justify-content: center; }
+
+  .infobox {
+    background: var(--panel); border: 1px solid var(--border); border-top: 3px solid var(--accent);
+    border-radius: 4px; overflow: hidden; position: sticky; top: 4px;
+  }
+  .ib-head {
+    background: var(--panel-2); padding: 10px 14px; border-bottom: 1px solid var(--border);
+    display: flex; justify-content: space-between; align-items: center;
+  }
+  .ib-tag { font-family: var(--mono); font-size: 10.5px; color: var(--accent); letter-spacing: 0.08em; font-weight: 700; }
+  .ib-code { font-family: var(--mono); font-size: 11px; color: var(--muted); }
+  .ib-emblem {
+    display: flex; justify-content: center; gap: 12px; padding: 14px;
+    background: rgba(0,0,0,0.22); border-bottom: 1px solid var(--border);
+  }
+  .ib-emblem svg { width: 74px; height: 74px; }
+  .ib-rows { padding: 8px 14px; }
+  .ib-row {
+    display: grid; grid-template-columns: 92px 1fr; gap: 8px; padding: 6px 0;
+    border-bottom: 1px solid rgba(255,255,255,0.05); font-size: 12px;
+  }
+  .ib-row:last-child { border-bottom: none; }
+  .ib-k { color: var(--muted); font-family: var(--mono); font-size: 11px; }
+  .ib-v { color: #e8efe8; font-weight: 500; }
+  .ib-meters { padding: 10px 14px 12px; border-top: 1px solid var(--border); background: rgba(0,0,0,0.14); }
+  .m-item { margin-bottom: 8px; }
+  .m-item:last-child { margin-bottom: 0; }
+  .m-top { display: flex; justify-content: space-between; font-size: 11px; color: var(--muted); margin-bottom: 3px; font-family: var(--mono); }
+  .m-track { height: 6px; background: #0b0e0c; border-radius: 2px; overflow: hidden; border: 1px solid rgba(255,255,255,0.06); }
+  .m-fill { height: 100%; border-radius: 2px; }
+  .ib-actions { padding: 10px 14px; border-top: 1px solid var(--border); }
+  .ib-actions .btn { width: 100%; justify-content: center; }
+
+  /* Faction Intel Box */
+  .intel-box {
+    margin: 16px 0; padding: 12px 14px; border-radius: 4px; border: 1px solid;
+    display: flex; gap: 12px; align-items: flex-start;
+  }
+  .intel-box svg { width: 38px; height: 38px; flex-shrink: 0; }
+  .intel-box.cob { background: var(--cob-soft); border-color: var(--cob); }
+  .intel-box.ward { background: var(--ward-soft); border-color: var(--ward); }
+  .intel-box.locked {
+    background: rgba(255,255,255,0.02); border-color: var(--border); border-style: dashed;
+    color: var(--muted); font-family: var(--mono); font-size: 11.5px; align-items: center; justify-content: space-between;
+  }
+  .intel-title { font-family: var(--mono); font-size: 11px; font-weight: 700; margin-bottom: 4px; letter-spacing: 0.05em; }
+  .intel-box.cob .intel-title { color: #8cd0ea; }
+  .intel-box.ward .intel-title { color: #f29d96; }
+  .intel-text { font-size: 13px; color: #e8efe8; line-height: 1.6; }
+
+  /* Article Typography */
+  .crumb {
+    display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 8px;
+    margin-bottom: 12px; font-size: 11.5px; color: var(--muted); font-family: var(--mono);
+    padding-bottom: 8px; border-bottom: 1px dashed var(--border);
+  }
+  .art-title { font-size: 26px; line-height: 1.28; margin-bottom: 10px; color: #f3f7f3; }
+  .art-chips { display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 16px; }
+  .chip {
+    font-family: var(--mono); font-size: 10.5px; padding: 2px 7px; border-radius: 2px;
+    background: var(--panel-2); border: 1px solid var(--border); color: var(--muted);
+  }
+  .chip.hi { color: var(--accent); border-color: rgba(216,122,52,0.5); background: var(--accent-soft); }
+
+  .md-body h2 { font-size: 17px; margin: 24px 0 10px; padding-bottom: 5px; border-bottom: 1px solid var(--border); color: var(--accent); }
+  .md-body h3 { font-size: 15px; margin: 18px 0 7px; color: #ebf2eb; }
+  .md-body h4 { font-size: 13.5px; margin: 14px 0 6px; color: #b9ccb9; }
+  .md-body p { margin: 9px 0; font-size: 14px; color: #d5ded5; }
+  .md-body ul, .md-body ol { margin: 8px 0 12px 20px; font-size: 14px; color: #d5ded5; }
+  .md-body li { margin-bottom: 5px; }
+  .md-body blockquote {
+    border-left: 3px solid var(--accent); background: var(--panel);
+    border-top: 1px solid var(--border); border-right: 1px solid var(--border); border-bottom: 1px solid var(--border);
+    padding: 10px 14px; margin: 12px 0; border-radius: 0 3px 3px 0; font-size: 13px; color: #e6dfd5;
+  }
+  .md-body code {
+    font-family: var(--mono); font-size: 12px; background: var(--panel-2);
+    border: 1px solid var(--border); padding: 1px 5px; border-radius: 3px; color: #f0be8f;
+  }
+  .md-body pre {
+    background: var(--panel); border: 1px solid var(--border); border-radius: 3px;
+    padding: 12px 14px; overflow-x: auto; margin: 12px 0; font-family: var(--mono); font-size: 12px;
+  }
+  .md-body pre code { background: none; border: none; padding: 0; color: #cfe0d2; }
+  .md-body hr { border: none; border-top: 1px solid var(--border); margin: 18px 0; }
+  .md-body a { color: #f0a462; text-decoration: none; border-bottom: 1px dotted rgba(240,164,98,0.55); }
+  .md-body a:hover { color: #ffd1a3; border-bottom-style: solid; }
+  .tbl-wrap { overflow-x: auto; margin: 12px 0 16px; border: 1px solid var(--border); border-radius: 3px; background: var(--panel); }
+  table { width: 100%; border-collapse: collapse; font-size: 13px; min-width: 380px; }
+  th { background: var(--panel-2); color: #f0e6d8; text-align: left; padding: 8px 10px; border-bottom: 1px solid var(--border); font-weight: 700; }
+  td { padding: 8px 10px; border-bottom: 1px solid rgba(255,255,255,0.06); color: #d3ddd4; vertical-align: top; }
+  tr:last-child td { border-bottom: none; }
+  .license-bar {
+    margin-top: 28px; padding-top: 12px; border-top: 1px solid var(--border);
+    font-size: 11px; font-family: var(--mono); color: var(--muted);
+    display: flex; justify-content: space-between; flex-wrap: wrap; gap: 8px;
+  }
+
+  /* Secret Faction Auth Modal */
+  .modal-bg {
+    display: none; position: fixed; inset: 0; background: rgba(5,8,6,0.82); backdrop-filter: blur(4px);
+    z-index: 100; align-items: center; justify-content: center; padding: 16px;
+  }
+  .modal-bg.open { display: flex; }
+  .modal {
+    width: 100%; max-width: 560px; background: var(--panel); border: 1px solid var(--accent);
+    border-radius: 5px; overflow: hidden; box-shadow: 0 20px 50px rgba(0,0,0,0.7);
+  }
+  .modal-hdr {
+    padding: 12px 16px; background: var(--panel-2); border-bottom: 1px solid var(--border);
+    display: flex; justify-content: space-between; align-items: center;
+  }
+  .modal-hdr h3 { font-family: var(--mono); font-size: 13px; color: var(--accent); letter-spacing: 0.08em; }
+  .modal-body { padding: 16px; }
+  .modal-sub { font-size: 12.5px; color: var(--muted); margin-bottom: 14px; }
+  .auth-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; margin-bottom: 12px; }
+  .auth-opt {
+    background: var(--bg); border: 1px solid var(--border); border-radius: 4px; padding: 14px;
+    cursor: pointer; text-align: center; transition: all 0.15s;
+  }
+  .auth-opt svg { width: 64px; height: 64px; margin-bottom: 6px; }
+  .auth-opt h4 { font-size: 14px; margin-bottom: 4px; color: #f0f4f0; }
+  .auth-opt p { font-size: 11.5px; color: var(--muted); line-height: 1.45; }
+  .auth-opt.cob:hover, .auth-opt.cob.sel { border-color: var(--cob); background: var(--cob-soft); }
+  .auth-opt.ward:hover, .auth-opt.ward.sel { border-color: var(--ward); background: var(--ward-soft); }
+  .auth-guest {
+    width: 100%; padding: 8px; background: var(--panel-2); border: 1px solid var(--border);
+    color: var(--muted); font-size: 12px; border-radius: 3px; cursor: pointer; font-family: var(--mono);
+  }
+  .auth-guest:hover { border-color: var(--text); color: var(--text); }
+
+  @media (max-width: 980px) {
+    .article-shell { grid-template-columns: 1fr; }
+    .infobox { position: static; order: -1; }
+    .cat-grid { grid-template-columns: repeat(2, 1fr); }
+    .feat-grid { grid-template-columns: repeat(2, 1fr); }
+    .hero-banner { grid-template-columns: 1fr; }
+  }
+  @media (max-width: 920px) {
+    .mobile-menu { display: inline-flex; }
+    header { padding: 6px 10px; gap: 6px; }
+    header .sub { display: none; }
+    header h1 { font-size: 13.5px; }
+    .workspace { grid-template-columns: 1fr; }
+    nav {
+      position: absolute; inset: 0 auto 0 0; width: 84%; max-width: 300px; z-index: 30;
+      transform: translateX(-100%); transition: transform 0.2s ease; box-shadow: 12px 0 32px rgba(0,0,0,0.65);
+    }
+    nav.open { transform: translateX(0); }
+    main { padding: 16px 14px 56px; }
+    .stats-strip { grid-template-columns: repeat(2, 1fr); }
+    .cat-grid, .feat-grid, .auth-grid { grid-template-columns: 1fr; }
+  }
+  @media (pointer: coarse) {
+    .btn { min-height: 36px; padding: 6px 12px; font-size: 12px; }
+    .nav-item { min-height: 38px; padding: 8px 10px; font-size: 13px; }
+  }
+</style>
+</head>
+<body>
+<div class="shell">
+  <header>
+    <div class="brand">
+      <button class="btn mobile-menu" id="btnMenu" type="button">目录</button>
+      <span class="badge" id="secretBadge" title="NSCZ 战术数据库">NSCZ · WIKI</span>
+      <h1 id="btnHomeTitle">构装前线 · 诺文斯克战术百科</h1>
+      <span class="sub">С.О.У.Р.С.Е. // FIELD DATABASE</span>
+    </div>
+    <div class="hdr-actions">
+      <button class="faction-pill" id="factionPill" type="button" title="切换加密频段权限"></button>
+      <button class="btn" id="btnHome" type="button">百科首页</button>
+      <a class="btn" href="../?mode=3d">3D 沙盘</a>
+      <a class="btn btn-primary" href="../">返回战术地图</a>
+    </div>
+  </header>
+  <div class="workspace">
+    <nav id="sidebar">
+      <div class="search-wrap">
+        <input type="search" id="searchInput" placeholder="搜索地标、机体、势力或编号…">
+      </div>
+      <div class="nav-list" id="navList"></div>
+      <div class="sidebar-foot">
+        <span>DB v1.1.1</span>
+        <button id="secretAuthBtn" type="button" title="加密认证终端">SYS.AUTH: [GUEST]</button>
+      </div>
+    </nav>
+    <main id="mainPane"></main>
+  </div>
+</div>
+
+<!-- Hidden Faction Clearance Modal -->
+<div class="modal-bg" id="authModal">
+  <div class="modal">
+    <div class="modal-hdr">
+      <h3>// С.О.У.Р.С.Е. 频段认证终端</h3>
+      <button class="btn" id="closeModal" type="button">关闭</button>
+    </div>
+    <div class="modal-body">
+      <p class="modal-sub">检测到本地终端密钥接口。选择你的所属阵营身份（保存在当前浏览器本地缓存中），即可在部分词条中解锁对应视角的加密补充情报。</p>
+      <div class="auth-grid">
+        <div class="auth-opt cob" id="optCob">
+          <div id="modalLogoCob"></div>
+          <h4>契约局 · C.O.B.</h4>
+          <p>Contract Operations Bureau<br>西方 PMC 精英渗透部 · 商业卫星链路</p>
+        </div>
+        <div class="auth-opt ward" id="optWard">
+          <div id="modalLogoWard"></div>
+          <h4>守望者 · W.A.R.D.</h4>
+          <p>Watch &amp; Recovery Directorate<br>北方联邦脱籍特遣局 · 军用加密频段</p>
+        </div>
+      </div>
+      <button class="auth-guest" id="optGuest" type="button">重置为 [GUEST] 第三方未知频段接入</button>
+    </div>
+  </div>
+</div>
+
+<script>
+const WIKI_DATA = {"categories": [{"id": "overview", "name": "总纲与时间线"}, {"id": "locations", "name": "地理与据点"}, {"id": "factions", "name": "势力与商人"}, {"id": "constructs", "name": "构装体与机装"}, {"id": "mechanics", "name": "硬规则与物资"}, {"id": "glossary", "name": "术语速查"}], "pages": [{"path": "overview/world-intro.md", "cat": "overview", "code": "DOC-00", "title": "世界观总览与档案索引", "status": "正史基线", "mapHref": null, "mapLabel": null, "md": "《构装前线》设定集是面向读者与同人共创者的公开世界观档案库（内容协议：CC BY-NC-SA 4.0）。本百科记录诺文斯克特别管制区（NSCZ）与构装体体系的底层规则，**不剧透主线剧情**。\n\n## 档案六大分类\n\n- **[地理与据点](../locations/nscz-overview.md)**：约 60×40 km（2,400 km²）诺文斯克特区、各大据点与 `[档案加密]` 切尔诺贝利端。\n- **[势力与商人](../factions/overview.md)**：契约局、守望者、黑石双教派、灰烬军工 **D-Ash** 与塔科夫式区域商人格局。\n- **[构装体与机装](../constructs/generations-and-compat.md)**：代际与兼容规则、三型矢量推进、六型特化机装、劣化机体与传说级机体。\n- **[硬规则与物资](../mechanics/source-pulse.md)**：S.O.U.R.C.E. 脉冲、三级数据基站与黑匣子、素体稀缺性、黑市与特区日常。\n- **[术语速查](../glossary/index.md)**：全部核心专有名词对照表。\n\n---\n\n## 关联词条\n\n- [1994 年事变与起源](1994-incident.md)\n- [诺文斯克特别管制区总览](../locations/nscz-overview.md)\n- [外部宏观政权与社会认知](geopolitics.md)", "infobox": null, "factionIntel": {"COB": "【C.O.B. 行动简报 // 商业加密信道】所有外勤干员请注意：我们的核心 KPI 并非清剿特区，而是优先回收旧联盟原型数据与深层 S.O.U.R.C.E. 样本。严禁在无授权情况下与时代广场等中立单位交火。", "WARD": "【W.A.R.D. 静默指令 // 军用卫星频段】特遣队成员牢记“脱籍”原则：对外不存在守望者。我们的唯一目标是阻止西方 PMC 带走任何旧联盟遗产——带不走的，就地销毁。"}}, {"path": "overview/1994-incident.md", "cat": "overview", "code": "HIS-01", "title": "诺文斯克事变（1994年）与两次平叛", "status": "正史基线", "mapHref": "../?poi=F1", "mapLabel": "定位齿轮工厂（事变零点 F1）", "md": "## 诺文斯克事变（1994年）——起源事件\n\n1. 驻军哗变（欠薪触发）\n2. 哗变士兵与留守构装体技术员发生武装冲突\n3. 冲突中意外击中工厂地下的 S.O.U.R.C.E. 储备库\n4. 低温泄露事故 + 异常电磁脉冲爆发\n5. 电磁脉冲覆盖整个诺文斯克市\n6. 市内所有依赖稳定电磁环境的心智校准装置失灵\n7. 大量二/三代构装体失去\"紧箍咒\"——部分失控，部分自主觉醒\n8. 北方联邦宣布设立 NSCZ，撤出正规军，仅保留外围封锁线\n\n**联邦的三不政策**：不介入、不清剿、不承认。对外口径：\"历史遗留的工业事故，处于临时性特殊管理状态。\"\n\n**联邦默许的实用价值**：诺文斯克像海绵一样吸收国内过剩的退役构装体和社会不安定因素（\"痛苦缓冲区\"）；联邦每隔几年进行\"清扫行动\"（名义反恐演习），实为检测内部技术进化程度、回收已曝光的原型技术。\n\n---\n\n## 对联邦平叛失败的解释\n\n联邦1996年和2005年两次平叛行动均惨败。原因：\n\n- 当时四代尚未诞生（四代诞生于2020s）\n- 联邦派入的全是二/三代构装体\n- 进入后心智校准失效→部分失控，部分觉醒倒戈\n- NAR持续下降→战斗力崩溃\n- 联邦无法靠数量压制→撤军，转为外围封锁\n\n当前：四代技术已成熟，理论上联邦可以派四代进入诺文斯克作战——但四代是否愿意进入一个\"死了回不来\"的地方？联邦是否做好了承受\"不可回收\"损失的准备？这本身是当下的叙事张力。\n\n---\n\n## 关联词条\n\n- [S.O.U.R.C.E. 脉冲物理规则](../mechanics/source-pulse.md)\n- [齿轮工厂](../locations/gear-factory.md)\n- [外部宏观政权与社会认知](geopolitics.md)", "infobox": null, "factionIntel": null}, {"path": "overview/geopolitics.md", "cat": "overview", "code": "HIS-02", "title": "外部宏观政权与 2024 年社会认知", "status": "正史基线", "mapHref": null, "mapLabel": null, "md": "## 外部宏观政权与 2024 年社会认知\n\n- **政权承继与时间线**：**欧斯特拉联盟 → 北方联邦**的解体与承继关系基本对应现实苏联解体时间线；因旧联盟大量黑科技集中在诺文斯克特区，2024 年时间线不构成硬冲突。\n- **构装体的社会融入度**：2024 年，以第四代为代表的构装体已基本融入外部社会的方方面面。\n  - **某神秘东方大国**：对构装体的接纳度最高，社会融入工作也做得最好。\n  - **大部分西方世界**：虽在法律上确立了平权，但仍普遍将构装体视为某种程度上的“机器人”。\n- **外界对诺文斯克特区的认知**：普通公众的了解大致相当于某东方大国网民对中东局势的泛泛认知。\n\n---\n\n## 关联词条\n\n- [诺文斯克事变（1994年）](1994-incident.md)\n- [灰烬军工 D-Ash 民生定制部](../factions/d-ash.md)\n- [契约局与守望者](../factions/usec-and-bear.md)", "infobox": null, "factionIntel": null}, {"path": "locations/nscz-overview.md", "cat": "locations", "code": "LOC-00", "title": "诺文斯克特别管制区（NSCZ）总览", "status": "公开档案", "mapHref": "../", "mapLabel": "打开全区 2D/3D 战术沙盘", "md": "诺文斯克特别管制区（Norvinsk Special Controlled Zone, NSCZ）并非一个孤立封闭的圆形禁区，而是一个**沿 S.O.U.R.C.E. 污染走廊延伸的哑铃状地带**：\n\n| 节点 | 说明 |\n|------|------|\n| **西端——诺文斯克市** | 1994年齿轮工厂事故，S.O.U.R.C.E.低温泄露+异常电磁脉冲 |\n| **东端——切尔诺贝利禁区** | 1986年第四遗迹意外激活，S.O.U.R.C.E.复合辐射+核辐射混合 |\n| **中间——污染走廊** | 零散连接的 S.O.U.R.C.E. 污染区域，需知悉路径才能通行 |\n| **外围——联邦检查站网络** | 北方联邦围绕走廊建立的管控机制 |\n\n\n| 维度 | 诺文斯克端 | 切尔诺贝利端 |\n|------|----------|------------|\n| **事故性质** | S.O.U.R.C.E. 低温泄露 + 异常电磁脉冲 | 第四遗迹意外激活 + S.O.U.R.C.E. 复合辐射 + 核辐射混合 |\n| **核心效应** | 电磁脉冲——切断四代\"转生\"链路 + 前三代心智校准失灵/NAR下降 | 双重辐射——核辐射破坏物理结构，S.O.U.R.C.E.辐射导致NAR异常飙升+生物变异 |\n| **构装体进入门槛** | 低——随便进，但后果自负 | 高——三代需防辐射服，四代需铅镀层防辐射改造 |\n| **设立时间** | 1994年 | 1986年 |\n\n## 诺文斯克特区地理尺度、人口生态与核心地标\n\n- **总面积与尺度**：约 **60 × 40 km（约 2,400 km²）**，为后续扩展新地点预留充足纵深。\n- **L 形森林带**：东、南两侧合计约 **100 千公顷（1,000 km²）**，含国家森林公园（40 千公顷）、南部森林保护区（32 千公顷）与北部电弧异常保护区（28 千公顷）。\n- **核心地标基线**：\n  - **西区发电站（W1）**：契约局（C.O.B.）核心据点，符合其“少而精”的隐蔽供电与基站需求。\n  - **市区火车站（R1）**：位于旧市区北缘、新旧市区交界处；守望者（W.A.R.D.）依托**克里米亚装甲列车**作为移动补给据点。\n  - **时代广场停火区（H1）**：新市区圆形中心广场，内部东南角设有**机师的枪械房与地下靶场（H2）**。\n  - **北部港区与海关（P1）**：海岸线走私与出入管制节点。\n  - **齿轮工厂（F1）**：三代生产基地旧址，1994 年事故零点。\n- **◆ 人口量级与平民生态**：战前原为数十万人口的中型工业城。1994 年撤离后，目前特区内常驻与流动总人口约 **3–5 万人**，存在留守普通人类平民，整体接近一个小型的“**国中之国**”。人口主要集中在时代广场、新市区、北部港区等聚居点内，广袤废墟与千平方公里林区大部分时候空无一人，偶遇两三人已是常态。\n- **◆ 构装体与人类比例**：特区内构装体（二/三/四代合计）与人类的比例暂定约为 **1 : 4**。\n\n---\n\n## 关联词条\n\n- [时代广场停火区（H1）](era-square.md)\n- [西区发电站（W1）](west-power-station.md)\n- [市区火车站（R1）](city-station.md)\n- [齿轮工厂（F1）](gear-factory.md)\n- [污染走廊与切尔诺贝利端](corridor-and-chernobyl.md)", "infobox": {"tag": "ZONE PROFILE", "emblem": "NONE", "rows": [["管制代号", "NSCZ"], ["区域尺度", "60 × 40 km (2,400 km²)"], ["林区面积", "约 1,000 km² (L形森林带)"], ["估算人口", "3–5 万人 (人机比 4:1)"], ["核心威胁", "S.O.U.R.C.E. 脉冲干扰"], ["设立年份", "1994 年"]], "meters": [["异常干扰强度", 78, "#b07be0"], ["物资稀缺度", 86, "#d87a34"]]}, "factionIntel": null}, {"path": "locations/era-square.md", "cat": "locations", "code": "H1 / H2", "title": "时代广场停火区与机师枪械房", "status": "中立安全区", "mapHref": "../?poi=H1", "mapLabel": "在地图中定位时代广场（H1）", "md": "新市区圆形中心广场，中央矗立红军火炬雕像，是特区内公认的中立停火聚居地。\n\n- **西南角**：3×3 集装箱酒馆“时代的眼泪”。\n- **北侧**：叶莲娜红十字医疗帐篷与联合巡逻站。\n- **东南角（H2）**：**机师的枪械房与地下靶场**，位于停火区内部，负责特化机装校准与 D-Ash 仿生模块强化改装。\n- **主控格局**：由**车长**为主（俄商风格）维系补给与中立交易秩序。\n\n---\n\n## 时代广场停火协议与特区通货\n\n- **停火区维序底线**：**时代广场停火区**由各方的共同协议维系——它是特区内为数不多**在坚持人道主义的同时，又有能力为构装体提供补给**的中立节点，各方均不愿破坏这处刚性后勤缓冲。\n- **特区硬通货**：日常交易仍使用**旧货币（卢布、美元并行）**，但内部物价体系与外界完全不相通；同时广泛存在**以物易物**。\n\n---\n\n## 关联词条\n\n- [特区日常、能源与经济](../mechanics/daily-life-economy.md)\n- [区域控制与商人图谱](../factions/traders-and-scavs.md)\n- [灰烬军工 D-Ash 民生定制部](../factions/d-ash.md)", "infobox": {"tag": "SAFE ZONE", "emblem": "NONE", "rows": [["地图编号", "H1 / H2"], ["所属区块", "新市区中心"], ["控制格局", "车长主导 · 各方停火协议"], ["关键设施", "时代的眼泪 / 叶莲娜诊所 / 机师枪械房"], ["流通货币", "旧卢布 / 美元 / 以物易物"]], "meters": [["安全指数", 92, "#6eb87a"], ["补给完备度", 88, "#d9b64e"]]}, "factionIntel": {"COB": "【C.O.B. 联络指引 // H1 停火区】东南角机师枪械房是目前特区唯一能稳定校准军团/浪人辅助接口的中立工坊。进广场前必须将主武器保险上锁，违约者将被列入全区黑名单，总部不会捞人。", "WARD": "【W.A.R.D. 观察记录 // H1 停火区】车长对新市区的控制相对稳定，适合作为灰色情报交换点。注意叶莲娜诊所与酒馆内常有SCAV游荡，必要时可用一次性通行信物雇佣外围人员代办脏活。"}}, {"path": "locations/west-power-station.md", "cat": "locations", "code": "W1", "title": "西区发电站 · 契约局据点", "status": "高危禁区", "mapHref": "../?poi=W1", "mapLabel": "在地图中定位西区发电站（W1）", "md": "位于诺文斯克西侧针叶林带内的重型电力枢纽，现为**契约局（C.O.B.）**在特区内的核心据点。\n\n- 符合契约局“少而精”的安全屋哲学，兼顾隐蔽供电、固定/移动数据基站部署与商业天基链路接入。\n- 外围林区与西侧检查站构成天然警戒缓冲区，是各方后勤链攻防的关键节点。\n\n---\n\n## 关联词条\n\n- [契约局与守望者](../factions/usec-and-bear.md)\n- [安全屋与后勤哲学](../mechanics/black-market-safehouses.md)\n- [数据基站与便携黑匣子](../mechanics/data-stations-blackbox.md)", "infobox": {"tag": "FACTION HQ", "emblem": "COB", "rows": [["地图编号", "W1"], ["控制势力", "契约局 (C.O.B.)"], ["设施定位", "精英安全屋 / 独立供电 / 卫星基站"], ["常规驻军", "3–4 人渗透小队轮驻"], ["威胁评级", "极高（禁止靠近）"]], "meters": [["防御等级", 90, "#58a6c4"], ["外部补给难度", 82, "#d87a34"]]}, "factionIntel": {"COB": "【C.O.B. 内部备忘 // W1 基地】3 号地下变电室已完成商业天基链路伪装天线升级。西侧松林巡逻间隔缩短至 40 分钟，谨防 W.A.R.D. 狙击小组沿输电走廊摸哨。", "WARD": "【W.A.R.D. 侦察档案 // 目标 W1】已确认 C.O.B. 将西区发电站作为核心安全屋及素体冷库。强攻伤亡过高，优先切断其从北部港区（P1）通往 W1 的夜间走私车队。"}}, {"path": "locations/city-station.md", "cat": "locations", "code": "R1", "title": "市区火车站枢纽与克里米亚装甲列车", "status": "管制枢纽", "mapHref": "../?poi=R1", "mapLabel": "在地图中定位市区火车站（R1）", "md": "位于旧诺文斯克城区北缘、新旧市区交界处的四股道铁路编组枢纽。\n\n- **守望者（W.A.R.D.）移动补给据点**：守望者不设大型固定基地，主要依托**克里米亚装甲列车**沿主干铁路机动进出、经由铁路封锁口投送人员与装备，避免被敌方定点端掉。\n\n---\n\n## 关联词条\n\n- [契约局与守望者](../factions/usec-and-bear.md)\n- [诺文斯克特别管制区总览](nscz-overview.md)\n- [旧市区（无主留白区）](old-city.md)", "infobox": {"tag": "MOBILE HUB", "emblem": "WARD", "rows": [["地图编号", "R1"], ["控制势力", "守望者 (W.A.R.D.)"], ["核心载具", "克里米亚装甲列车"], ["地理坐标", "旧城北缘 / 新旧城交界"], ["战略用途", "铁路投送与机动补给"]], "meters": [["机动响应", 94, "#d4574e"], ["火力威慑", 88, "#d87a34"]]}, "factionIntel": {"COB": "【C.O.B. 威胁评估 // 铁道目标 R1】W.A.R.D. 的“克里米亚装甲列车”停靠窗口通常不超过 6 小时，车厢内疑似装有可移动 2 级数据基站。建议在铁道南段封锁口附近布设声呐信标监控班次。", "WARD": "【W.A.R.D. 调度密令 // R1 枢纽】克里米亚号本月补给窗口已加密下发至各小队长黑匣子。近期发现南部检查站有联邦军官私放走私素体，列车进站期间严格执行无线电静默。"}}, {"path": "locations/gear-factory.md", "cat": "locations", "code": "F1", "title": "齿轮工厂（1994 事变零点）", "status": "极高危异常", "mapHref": "../?poi=F1", "mapLabel": "在地图中定位齿轮工厂（F1）", "md": "东侧核心工业区内的旧联盟第三代构装体与核心部件生产基地，**1994 年诺文斯克事变零点**。\n\n- **地理意义**：S.O.U.R.C.E. 低温泄露与异常电磁脉冲源头，脉冲强度自此向外平滑衰减。\n- **生产能力边界**：仅保留三代生产线，**不具备四代素体制造能力**。\n- **地下设施**：黑石教会两大教派（原生心智派与复数同构派）分别盘踞在地下深处不同区域，靠近泄露源。\n\n---\n\n## 关联词条\n\n- [诺文斯克事变（1994年）](../overview/1994-incident.md)\n- [黑石教会——教派分裂](../factions/black-monolith.md)\n- [电弧型与核爆型劣化机体](../constructs/degraded-frames.md)", "infobox": {"tag": "GROUND ZERO", "emblem": "NONE", "rows": [["地图编号", "F1"], ["历史属性", "旧联盟三代构装体产线"], ["事变年份", "1994 年（脉冲零点）"], ["盘踞势力", "黑石教会双教派（地下深处）"], ["四代产能", "无（仅存三代旧产线）"]], "meters": [["脉冲强度", 100, "#b07be0"], ["生存危险度", 98, "#d4574e"]]}, "factionIntel": {"COB": "【C.O.B. 高优先级线索 // F1 地下】情报显示黑石教会“原生心智派”正在尝试绕过“母本必死”铁律。若证实存在可行数据，立即启动最高等级样本回收预案。", "WARD": "【W.A.R.D. 红色警戒 // F1 地下】相比原生心智，总部对“复数同构派”的警戒等级为最高级（红色）。一旦发现单一人格多副本稳定运行迹象，无需请示，立即执行物理清除并炸毁地下接口。"}}, {"path": "locations/port-and-customs.md", "cat": "locations", "code": "P1", "title": "北部港区与海关", "status": "走私枢纽", "mapHref": "../?poi=P1", "mapLabel": "在地图中定位北部港区（P1）", "md": "位于诺文斯克湾南岸的港口与海关管制区，是特区面向北方海岸线的物资吞吐口。\n\n- **北部港区主控者**：**灯塔商人**（美商风格），掌控海岸线走私与西方物资流入渠道。\n- **海关主控者**：**前海关战斗小队**——1994 年事变后未及时撤离的前海关守备人员，**该小队全员为普通人类（非构装体）**。\n\n---\n\n## 关联词条\n\n- [区域控制与商人图谱](../factions/traders-and-scavs.md)\n- [素体黑市与安全屋](../mechanics/black-market-safehouses.md)", "infobox": {"tag": "SMUGGLING PORT", "emblem": "NONE", "rows": [["地图编号", "P1"], ["港区主控", "灯塔商人（美商风格）"], ["海关主控", "前海关战斗小队（纯人类）"], ["核心职能", "海岸线走私与西方物资通道"]], "meters": [["物资吞吐", 84, "#d9b64e"], ["冲突烈度", 72, "#d87a34"]]}, "factionIntel": null}, {"path": "locations/forest-park.md", "cat": "locations", "code": "E1 / E2 / E6", "title": "国家森林公园与猎犬主营地", "status": "林区警戒", "mapHref": "../?poi=E2&mode=3d", "mapLabel": "在 3D 沙盘中查看森林公园（E2）", "md": "诺文斯克东、南两侧 L 形森林带合计约 **100 千公顷（1,000 km²）**，其中：\n- **诺文斯克国家森林公园（40 千公顷）**：游客中心（E2）现为**猎犬**主营地，北门（E1）设有双岗亭卡点，东侧毗邻老伐木场（E6）与林间神秘地堡（E4）。\n- **南部森林保护区（32 千公顷）**：人烟稀少，接近联邦外围封锁线。\n- **北部森林异常保护区（28 千公顷）**：高危电弧异常带，与齿轮工厂脉冲区交叠。\n\n---\n\n## 关联词条\n\n- [区域控制与商人图谱](../factions/traders-and-scavs.md)\n- [诺文斯克特别管制区总览](nscz-overview.md)", "infobox": {"tag": "FOREST SECTOR", "emblem": "NONE", "rows": [["地图编号", "E1 / E2 / E6"], ["林区总面积", "40 千公顷（国家森林公园）"], ["主控势力", "猎犬（游客中心主营地）"], ["邻近风险", "林间神秘地堡 / 北部电弧异常"]], "meters": [["隐蔽度", 85, "#6eb87a"], ["外围风险", 74, "#d87a34"]]}, "factionIntel": null}, {"path": "locations/old-city.md", "cat": "locations", "code": "C1–C4", "title": "旧诺文斯克城区（无主留白区）", "status": "自由创作区", "mapHref": "../?poi=C1", "mapLabel": "在地图中定位旧市区（C1）", "md": "诺文斯克西侧的旧工业与居民废墟群，属于**各方不管的鱼龙混杂区域**，无统一秩序。\n\n- 已知地标包含旧厂房/黑商藏身处（C1）、旧市区民警局（C2）、老体育馆与小图书馆（C3）、南环高架坍塌区（C4）。\n- **共创说明**：本区域刻意保留大量空白街区，欢迎同人作者在此自由设定小型据点、独立拾荒团伙或支线故事。\n\n---\n\n## 关联词条\n\n- [区域控制与商人图谱](../factions/traders-and-scavs.md)\n- [拾荒者联盟去中心化结构](../factions/traders-and-scavs.md)", "infobox": {"tag": "CONTESTED RUINS", "emblem": "NONE", "rows": [["地图编号", "C1–C4"], ["控制状态", "无主 / 鱼龙混杂"], ["已知节点", "黑商旧厂房 / 民警局 / 老体育馆"], ["战术特征", "密闭巷战 · 浪人/烈焰高适配"]], "meters": [["治安秩序", 15, "#d4574e"], ["拾荒收益", 76, "#d9b64e"]]}, "factionIntel": null}, {"path": "locations/corridor-and-chernobyl.md", "cat": "locations", "code": "LOC-EXT", "title": "污染走廊与切尔诺贝利端", "status": "档案加密", "mapHref": null, "mapLabel": null, "md": "### 走廊\n\nS.O.U.R.C.E. 污染走廊不是一条连续通道，而是一张断断续续的网——联盟时期废弃的地下军事运输隧道、S.O.U.R.C.E. 浓度足够高的自然区域形成的\"可通行带\"、被遗忘的铁路/公路网络。走错一步可能进入死路或辐射热区。**路径知识是稀缺资源。**\n\n### 联邦检查站网络\n\n北方联邦围绕 S.O.U.R.C.E. 污染走廊建立了检查站机制。联邦对诺文斯克本身是三不政策，但对走廊是**积极管控**。\n\n| 势力 | 与检查站的关系 |\n|------|--------------|\n| **守望者** | 可能直接控制部分检查站——或凭借情报总局身份通过 |\n| **契约局** | 需要绕过或买通检查站——渗透成本的一部分 |\n| **拾荒者联盟** | 最熟悉哪些检查站可以贿赂、哪些必须绕行——路径知识是核心资产 |\n| **黑石教会** | 可能完全避开检查站，走只有他们知道的地下/污染通道 |\n\n> 走廊贸易不是纯走私——部分可能与联邦检查站有灰色协议。检查站军官可能是素体走私的参与者。\n\n### 走廊中间地带\n\n- ◆ **当前状态**：存在**少量人口**，主要以**游牧 / 偷渡**的形式在诺文斯克与切尔诺贝利之间的污染走廊穿行活动。\n\n---\n\n## 切尔诺贝利端（东端 · 特殊 DLC）\n\n### 双重辐射\n\n- **核辐射**：破坏物理结构——DNA、细胞膜、电子设备。对人类致命，对构装体素体电子系统和核心存储介质造成损害。\n- **S.O.U.R.C.E. 复合辐射**：NAR 异常飙升——个体能力急剧增强，但人格稳定性急剧下降。生物极端变异——部分变异体展现 S.O.U.R.C.E. 天然亲和力。\n\n### 进入门槛\n\n| 进入者 | 防护需求 |\n|--------|---------|\n| **人类** | 全封闭防辐射服 + S.O.U.R.C.E. 屏蔽（基本不可能长期活动） |\n| **三代构装体** | 需穿戴防辐射服——义体化机械部件抗辐射，但残留的原生组织（大脑、脊髓）仍需保护 |\n| **四代构装体** | 需做铅镀层防辐射改造——全机械体不受生物辐射影响，但辐射损害素体电子系统和核心存储介质 |\n\n**推论**：切尔诺贝利端天然排斥\"未经准备的进入者\"——进入门槛远高于诺文斯克端，解释了为什么它没有形成诺文斯克那样的多势力生态。\n\n### 当前状态\n\n**`【档案加密】` 切尔诺贝利端规划为特殊 DLC 资料片内容。** 当前公开基线仅确认：\n- 联盟瓦解后该区域落入灰色地带\n- NAR 异常飙升效应使进入的构装体“变强但变疯”\n- 联盟时期曾派遣大量构装体进入执行“清理”任务——部分可能从未出来\n\n---\n\n## 关联词条\n\n- [诺文斯克特别管制区总览](nscz-overview.md)\n- [外部宏观政权与社会认知](../overview/geopolitics.md)", "infobox": null, "factionIntel": null}, {"path": "factions/overview.md", "cat": "factions", "code": "FAC-00", "title": "势力格局与双边关系总览", "status": "正史基线", "mapHref": null, "mapLabel": null, "md": "## 势力总览\n\n| 势力 | 构成 | 核心目标 | 对四代铁律的兴趣 |\n|------|------|---------|:--:|\n| **契约局** | 西方PMC精英小队，三代构装体+ | 盗取联盟原型技术（四代实验数据、深层 S.O.U.R.C.E. 样本） | 极高——原生心智=四代量产 |\n| **守望者** | 北方联邦情报总局直属特遣队，名义\"脱籍\" | 静默回收——摧毁西方觊觎的技术，击杀叛逃科学家 | 极高——复数同构=不可控威胁 |\n| **拾荒者联盟** | 滞留工人+逃兵+遗弃初代构装体，去中心化，各自为战 | 生存 + 控制 S.O.U.R.C.E. 黑市 | 实用主义——基站收过路费 |\n| **黑石·原生心智派** | 齿轮工厂遗留科学家 + S.O.U.R.C.E. 崇拜者 | 从 S.O.U.R.C.E. 直接生成数字人格（绕过母本必死） | 核心使命 |\n| **黑石·复数同构派** | 同上，另一分支 | 打破单一核心限制（同一人格多副本同时运行） | 核心使命 |\n\n## 关键双边关系\n\n| 关系 | 状态 | 说明 |\n|------|------|------|\n| 契约局 ↔ 守望者 | **直接冲突** | 目标相反：一个要偷，一个要毁 |\n| 契约局 ↔ 拾荒者联盟 | 合作/交易 | 情报源、供货渠道、基站通行权——需要与具体头目而非\"联盟整体\"建立关系 |\n| 契约局 ↔ 原生心智派 | 秘密接触（可能） | 西方对四代量产技术垂涎 |\n| 守望者 ↔ 复数同构派 | 敌意/监控 | 多副本失控是最坏情况 |\n| 拾荒者联盟 ↔ 黑石教会 | 交易+警惕 | 提供 S.O.U.R.C.E. 样本和废弃核心，但要防被当作实验素材 |\n| 两个教派之间 | 竞争+神学对立 | 共享设施但相互鄙视 |\n\n## 各势力特化型偏好\n\n| 势力 | 偏好特化型 | 原因 |\n|------|:--:|------|\n| **契约局** | 浪人型、军团型 | 城市渗透+火力压制搭配。小队标配一近一远 |\n| **守望者** | 浪人型、北极星型（或干脆不用特化型） | 暗杀和定点清除。泛用型更低调 |\n| **拾荒者头目** | 可能有一具缴获的特化素体 | 更多是身份象征而非战术需求 |\n| **黑石教会** | 烈焰型 | 深层地下通道——热力封锁通道口 |\n\n---\n\n## 关联词条\n\n- [契约局与守望者](usec-and-bear.md)\n- [黑石教会——教派分裂](black-monolith.md)\n- [灰烬军工 D-Ash 民生定制部](d-ash.md)\n- [区域控制与商人图谱](traders-and-scavs.md)", "infobox": null, "factionIntel": null}, {"path": "factions/usec-and-bear.md", "cat": "factions", "code": "FAC-01", "title": "契约局（C.O.B.）与守望者（W.A.R.D.）", "status": "正史基线", "mapHref": "../?poi=W1", "mapLabel": "在地图中定位西区发电站（W1）", "md": "# 契约局（C.O.B.）与守望者（W.A.R.D.）\n\n> **档案编号**：`FAC-01` ｜ **分类**：势力与商人 ｜ **状态**：正史基线 ｜ **授权**：CC BY-NC-SA 4.0\n> **地图联动**：[在地图中定位西区发电站（W1）](../../?poi=W1)\n\n---\n\n两大外来核心武装势力在诺文斯克的对抗，本质上是**两条后勤链的攻防战**——谁先断了对方的素体补给线，谁就能让对手的核心堆积在基站里动弹不得。\n\n- **契约局（C.O.B.）**：西方 PMC 精英渗透小队（三代构装体+），核心据点位于**[西区发电站（W1）](../locations/west-power-station.md)**，目标为盗取联盟原型技术与深层 S.O.U.R.C.E. 样本。\n- **守望者（W.A.R.D.）**：北方联邦情报总局直属特遣队（名义“脱籍”），主要依托**克里米亚装甲列车**在**[市区火车站（R1）](../locations/city-station.md)**与主干铁路线机动，目标为静默回收与摧毁敏感技术。\n\n---\n\n## 安全屋与补给路线\n\n### 安全屋的多重功能\n\n| 功能 | 说明 |\n|------|------|\n| **素体储存** | 空白素体库存——决定小队能承受几次\"全身阵亡\" |\n| **基站维护** | 移动基站需充电/维修；固定基站的防御阵地 |\n| **弹药与装备** | 武器、模块化的构装体+装备包 |\n| **S.O.U.R.C.E. 补给** | 三代队友维持 NAR 需要稳定剂 |\n| **情报中转** | 与其他安全屋、与母组织（契约局总部/情报总局）的通信 |\n| **伤员修复** | 受损构装体的紧急维修——更换装甲板、重接神经接口 |\n| **核心暂存** | 回收的核心在等待素体期间的临时存放 |\n\n### 安全屋与拾荒者头目的地盘\n\n安全屋几乎不可能建在\"无人区\"——必然落在某个拾荒者头目的地盘上。契约局和守望者都需要向当地头目交\"保护费\"（以 S.O.U.R.C.E.、弹药或情报支付）。如果头目在权力更迭中被干掉，保护费协议作废，安全屋可能被下一任头目洗劫或出卖。\n\n> **在诺文斯克，外交能力有时比战斗能力更决定小队的生存周期。**\n\n### 契约局 vs 守望者——两种安全屋哲学\n\n| 维度 | 契约局 | 守望者 |\n|------|--------|--------|\n| **安全屋规模** | 少而精——集中在目标区域附近 | 多而散——分散在城市边缘和卫星城 |\n| **补给来源** | 黑市购买 + 西方军工复合体投放 | 联邦情报总局秘密空投 + 检查站灰色通道 |\n| **与拾荒者的关系** | 交易型——花钱买通行权 | 恐吓型/交易型混合——联邦背景让谈判更复杂 |\n| **最大弱点** | 补给链太长——从西方到诺文斯克穿越多个关卡 | 内部矛盾——检查站军官可能同时也是素体走私参与者 |\n| **核心据点** | **西区发电站（W1）**（少而精的固定安全屋） | **克里米亚装甲列车**（依托 **市区火车站 R1** 与铁路封锁口机动投送） |\n\n> ◆ **渗透小队常规编制与轮换**：双方潜入小队常规为 **3–4 人编制**；备用素体并非每次必配，通常每支小队享有约 **2 具备用素体额度**，但受限于走私与封锁线拦截，实际能不能拿到仍是未知数。诺文斯克境内契约局（C.O.B.）与守望者（W.A.R.D.）的常驻兵力均维持在 **2–3 支小队**左右；已有证据表明双方均设有人员轮换机制，意味着境外至少有 **1 组 3–4 人的预备队**随时处于待命轮换状态，但最终能否突破封锁、进入诺文斯克地区执行轮换，仍需视当时的具体局势而定。\n\n### 特化型库存对小队的影响\n\n| 场景 | 后果 |\n|------|------|\n| 军团型四代阵亡，安全屋只有泛用型 | 复活后丧失重火力优势，小队整体战斗力下降一档 |\n| 北极星型四代阵亡，唯一的北极星素体已用掉 | 远程狙击能力暂时消失，直到走私下一具北极星素体 |\n| 安全屋被袭击，特化素体库存全毁 | 战术损失远大于人员损失——\"装备\"比\"人\"更难补 |\n\n### 后勤链攻防战\n\n契约局和守望者在诺文斯克的对抗本质上不是两队精英互殴，而是**两条后勤链的攻防战**。谁先断了对方的素体补给线，谁就赢了——不用全歼，只需让对方的核心堆积在基站里没身体可用。\n\n---\n\n## 关联词条\n\n- [数据基站与便携黑匣子](../mechanics/data-stations-blackbox.md)\n- [市区火车站与装甲列车](../locations/city-station.md)\n- [势力和双边关系](overview.md)\n", "infobox": {"tag": "MAJOR FACTIONS", "emblem": "BOTH", "rows": [["契约局代号", "C.O.B. (Contract Operations Bureau)"], ["守望者代号", "W.A.R.D. (Watch & Recovery Directorate)"], ["小队编制", "3–4 人 / 约 2 具备用素体额度"], ["对抗本质", "两条跨封锁线后勤链的绞杀战"]], "meters": [["装备精良度", 94, "#58a6c4"], ["本地后勤压力", 88, "#d4574e"]]}, "factionIntel": {"COB": "【C.O.B. 后勤预警】本季度跨封锁线素体损耗率超预期，小队名义 2 具备用素体额度需提前 14 天向港口灯塔商人报备走私排期。严防核心猎手尾随撤离小组。", "WARD": "【W.A.R.D. 内部纪检通报】外围检查站存在腐败放行现象，部分原本截获的 C.O.B. 走私素体并未入库而是流入黑商渠道。必要时可借拾荒者之手清洗叛徒线路。"}}, {"path": "factions/black-monolith.md", "cat": "factions", "code": "FAC-02", "title": "黑石教会——教派分裂", "status": "极高危", "mapHref": "../?poi=F1", "mapLabel": "定位齿轮工厂地下（F1）", "md": "黑石教会并非统一组织。基于对\"神之血肉（S.O.U.R.C.E.）应该怎样繁殖\"的神学分歧，已分裂为至少两个独立教派。\n\n## 原生心智派\n\n**目标**：绕过四代第一条铁律——**母本必死**。\n\n**技术路线**：用 S.O.U.R.C.E. 直接从零生成数字人格，不需要人类母本。S.O.U.R.C.E. 本身就是母本。\n\n**神学**：人类母本产生的人格是\"被肉体软弱污染过的赝品\"。只有从 S.O.U.R.C.E. 直接\"分娩\"的意识才是纯粹的神之子。\n\n**技术瓶颈**：没有人类神经模板的人格最初是什么？早期产物可能完全不像人——空白、疯狂、或某种完全异质的意识形态。但如果成功，四代产量不再被人命卡死，整个世界的军事平衡将被重写。\n\n**契约局态度**：最想要——四代量产=西方军工复合体的圣杯。\n\n## 复数同构派\n\n**目标**：绕过四代第二条铁律——**单一核心限制**。\n\n**技术路线**：让同一个数字人格同时运行多个副本，不漂移、不暴走、不互相撕碎。可能需要 S.O.U.R.C.E. 共振来实现副本间实时同步，保持认知一致性。\n\n**神学**：神同时存在于所有时间和空间。一个不能多副本同时运行的灵魂是\"不完整的灵魂\"——只是拙劣仿制品。\n\n**技术瓶颈**：早期多副本实验全部以认知失调和暴走告终。复数同构派要解决的问题不是\"造不造得出副本\"，而是\"副本之间为什么打架\"。\n\n**守望者态度**：最怕——一个觉醒构装体同时运行十个副本，杀一个还有九个。优先级高于原生心智。\n\n## 教派关系\n\n- **共享**：底层信仰（S.O.U.R.C.E.=神之血肉）、齿轮工厂地下设施\n- **分歧**：神应该怎样繁殖——纯粹创造（原生心智）还是无限复制（复数同构）\n- **相互态度**：原生心智认为复数同构用人类灵魂做副本是走歪路；复数同构认为原生心智不经过人类模板造出来的东西是泥偶\n- ◆ **对四代素体制造的能力与瓶颈**：**黑石教会目前没有自主制造四代素体的能力**。原生心智派与复数同构派目前**都还卡在“无法量产正常的四代素体来验证各自思路”**的瓶颈上，因此只能把失败产物转化为电弧型/核爆型劣化机体作为消耗品武器。\n\n## 据点\n\n齿轮工厂地下深处，靠近 S.O.U.R.C.E. 泄露源。两个教派可能在同一个地下设施的不同区域活动。\n\n---\n\n## 关联词条\n\n- [电弧型与核爆型劣化机体](../constructs/degraded-frames.md)\n- [齿轮工厂](../locations/gear-factory.md)\n- [四代素体稀缺性与死亡分级](../mechanics/frame-scarcity-death.md)", "infobox": {"tag": "HOSTILE CULT", "emblem": "NONE", "rows": [["核心据点", "齿轮工厂地下深处 (F1)"], ["两大分支", "原生心智派 / 复数同构派"], ["四代产能", "无（两派均卡在缺正常四代）"], ["独有武装", "电弧型 / 核爆型劣化机体"]], "meters": [["技术危险度", 95, "#b07be0"], ["不可预测性", 92, "#d4574e"]]}, "factionIntel": {"COB": "【C.O.B. 秘密接触评估】原生心智派目前卡在缺乏正常四代素体验证实验。高层正在评估是否通过黑商渠道向其秘密投放 1 具老旧泛用素体，以换取其阶段性算法备份。", "WARD": "【W.A.R.D. 绝密禁令】严禁任何泛用或特化四代素体残骸落入黑石教会手中。若小队成员在 F1 周边阵亡且素体无法带回，必须执行核心回收并彻底破坏素体结构。"}}, {"path": "factions/d-ash.md", "cat": "factions", "code": "FAC-03", "title": "灰烬军工 D-Ash 民生定制部", "status": "正史基线 / OC 接口", "mapHref": null, "mapLabel": null, "md": "## 灰烬军工 D-Ash 民生定制部（非标准仿生外形 / 兽耳兽尾接口）\n\n**D-Ash**（`Domestic Ash Forge`，`D` 为 `domestic` 简称）是灰烬军工旗下负责高端民用与定制业务的“民生”子部门，在世界各地的灰色地带承接各类迎合特殊喜好的定制构装体形象（含兽耳、兽尾等仿生特征）。\n\n| 维度 | 设定细则 |\n|------|----------|\n| **商业宣传定位** | 明面承接高端私人定制构装体，出厂搭载简单的**弱 AI 意识模块** |\n| **素体底盘** | **四代泛用式素体换壳**——出厂不含数字人格数据，但**完整保留数字人格核心导入接口** |\n| **战力与改装** | 出厂默认为民用低配，但预留改装空间；官方提供加价升级至**私人保安级战力**的改装方案 |\n| **仿生特征模块** | 兽耳、兽尾等仿生特征基于四代机体规范设计，**可更改/改装为实用强化装置**（在诺文斯克找到机师即可加装升级） |\n| **流入特区渠道** | 主要经由**雇主遗弃**、**黑市倒卖**及**特工伪装**进入诺文斯克 |\n\n> ◆ 在四代备用素体极度稀缺的诺文斯克，保留完整核心导入接口的 D-Ash 壳体，有时也会在黑市中被改造成应急承载素体使用。\n\n> **共创/客串说明**：带有兽耳、兽尾等仿生特征的原创构装体角色（OC）可通过 **D-Ash 定制壳体 + 改装强化 / 数字人格导入** 的逻辑自然融入诺文斯克世界观。\n\n---\n\n## 关联词条\n\n- [泛用型与特化型兼容规则](../constructs/generations-and-compat.md)\n- [时代广场停火区与机师枪械房](../locations/era-square.md)\n- [外部宏观政权与社会认知](../overview/geopolitics.md)", "infobox": {"tag": "CIVILIAN DIVISION", "emblem": "NONE", "rows": [["隶属集团", "灰烬军工 (Ash Forge)"], ["部门简称", "D-Ash (Domestic Ash Forge)"], ["素体底盘", "四代泛用型换壳 + 弱 AI"], ["核心接口", "保留数字人格完整导入能力"], ["特色模块", "兽耳 / 兽尾等可改装仿生外饰"]], "meters": [["外观定制自由度", 96, "#d9b64e"], ["改装潜力", 80, "#6eb87a"]]}, "factionIntel": {"COB": "【C.O.B. 渗透伪装评估】D-Ash 民生部的仿生定制壳体在检查站盘查率极低，经机师微调后即可兼容四代数字人格导入，已列入特工潜入备选方案（备注：兽耳声学套件在旧城巷战实测表现意外优秀）。", "WARD": "【W.A.R.D. 识别警示】切勿轻信街头看似无害的 D-Ash 民用定制构装体。灰烬军工出厂即预留私保改装与核心导入接口——凡能独自穿过旧市区走到时代广场的“民用壳”，至少按三代以上战力戒备。"}}, {"path": "factions/traders-and-scavs.md", "cat": "factions", "code": "FAC-04", "title": "区域控制、商人图谱与拾荒者网络", "status": "正史基线", "mapHref": "../?poi=H1", "mapLabel": "在地图中查看各聚居点", "md": "## 区域控制与商人图谱（塔科夫式架构）\n\n诺文斯克特区的核心区域参考塔科夫式“各据点自有领头人”的格局划分：\n\n| 区域 | 主控者/定位 | 说明 |\n|------|-------------|------|\n| **北部港区（P1）** | **灯塔商人**（美商风格） | 掌控海岸线走私与西方物资通道 |\n| **海关** | **前海关战斗小队** | 1994 年后未及撤离的守备人员，**该小队全员为普通人类（非构装体）** |\n| **新市区 / 时代广场** | **车长为主**（俄商风格） | 维系停火区中立秩序、构装体补给与各方协议 |\n| **森林公园** | **猎犬** | 把控南部林区与外围通道 |\n| **黑市渠道** | **黑商** | 统筹灰色物资、稀缺部件与情报交易 |\n| **旧市区** | **各方不管（鱼龙混杂）** | 无统一秩序的废墟缓冲带，向各类独立拾荒者与支线创作留白 |\n\n---\n\n## 本质\n\n\"拾荒者联盟\"是外部观察者贴的标签——内部可能不这么称呼自己。**不同地区有不同头目，各自为战**。没有总部、没有统一领袖、没有统一指挥链。\n\n## 去中心化的影响\n\n- **对契约局**：不能和\"拾荒者联盟\"做生意——要和某个具体头目做生意。今天的盟友明天可能被另一个头目干掉。情报来源碎片化。\n- **对守望者**：暗杀策略失效——杀掉一个头目，他的地盘被三个更年轻的头目瓜分，局势更乱。\n- **对黑市**：正因去中心化，没有人能垄断黑市——全球黑市约40%的 S.O.U.R.C.E. 能稳定流出。碎片化的拾荒者网络是天然的反脆弱结构。\n\n---\n\n## 黑市支柱\n\n- S.O.U.R.C.E. 原液开采与走私（全球黑市约40%源头）\n- 废弃构装体部件拆解与贩卖\n- 素体残骸回收与修复\n- 数据基站周边通行权收费\n- 走廊路径情报出售\n\n---\n\n## 关联词条\n\n- [北部港区与海关](../locations/port-and-customs.md)\n- [国家森林公园](../locations/forest-park.md)\n- [旧市区（无主留白区）](../locations/old-city.md)", "infobox": null, "factionIntel": null}, {"path": "constructs/generations-and-compat.md", "cat": "constructs", "code": "CON-00", "title": "四代素体双轨体系与装备兼容规则", "status": "正史基线", "mapHref": null, "mapLabel": null, "md": "## 双轨体系\n\n四代构装体是纯机械素体+数字人格核心。素体分为两类：\n\n### 泛用型素体\n\n- **定位**：标准人形素体，通用作战能力。什么都能做，什么都不极致。\n- **优势**：生产线标准化，产量大，价格\"相对\"低。在外面世界是四代的标准配置。\n- **外观**：外观接近人类，与三代构装体无法目视区分。\n\n### 特化素体（对应泰坦六型）\n\n| 特化型 | 原型 | 武装平台 | 辅助计算核心 | 战术定位 |\n|--------|------|---------|:--:|------|\n| **军团型** | Legion | 重型火力平台+大口径武器系统 | 弹道解算核心 | 火力压制 |\n| **离子型** | Ion | 能量武器平台+激光/粒子束 | 能量管理核心 | 中距离能量战 |\n| **浪人型** | Ronin | 近战特化平台+高频武器 | 机动预测核心 | 近战/高机动 |\n| **北极星型** | Northstar | 远程狙击平台+飞行/悬浮模块 | 弹道气象核心 | 远程狙击 |\n| **烈焰型** | Scorch | 区域控制平台+热力武器 | 热力学核心 | 区域封锁 |\n| **强力型** | Tone | 导弹/锁定平台+追踪系统 | 目标跟踪核心 | 中距离火力支援 |\n\n> ◆ **关键设定**：所有特化素体**保持人类外观和体型**。泰坦的技术遗产被微型化到人类尺度——武装平台是外置/穿戴式，辅助计算核心是硬件+固件。\n\n> ◆ **机装可见**：特化型构装体的武装平台在穿戴状态下**肉眼可见**——军团型的重火力平台、浪人型的高频武器接口、烈焰型的热力投射模块。泛用型四代在人群中是隐形的；特化型四代是公开的、不可隐藏的武装存在。\n\n> ◆ **泛用型与特化型的装备兼容性**：第四代泛用型素体实际上可以使用特化型的**部分装备**，经过改装后也能**强行适配特化型的核心武装**；但由于缺少特化型专有的辅助计算核心，使用时的负荷与运算压力极大。反之，特化型在卸下外置武装后，除了保留**专用武器接口的痕迹**外，本体外观与泛用型素体差别不大。\n\n---\n\n## 特化型构装体\n\n四代构装体的素体分为**泛用型**和**特化型**两大类。特化型对应泰坦六型的技术遗产——泰坦的武器系统、装甲材料、动力核心和传感器阵列被微型化到人类尺度，以**外置穿戴式机装（机装）**的形式集成到素体上。\n\n> ◆ **关键设定**：所有特化型素体**保持人类外观和体型**。机装在穿戴状态下**肉眼可见**——军团型的重火力平台、浪人型的高频武器接口、烈焰型的热力投射模块。泛用型四代在人群中是隐形的；特化型四代是公开的、不可隐藏的武装存在。\n\n## 辅助计算核心\n\n每型特化机装搭载一个**专用辅助计算核心**——硬件+固件的专用处理器，负责该型机装特有的运算任务。辅助计算核心是特化型区别于泛用型的核心技术壁垒，**在诺文斯克内部无法制造**。\n\n## 机装与素体的关系\n\n机装是**穿戴/外挂式装备**，可以在损坏后更换。但更换机装型号需要同时更换对应的辅助计算核心——这意味着一个浪人型的使用者不能简单地\"换上\"军团型的机装而获得军团型的能力。机装、辅助计算核心和数字人格核心三者构成一个**战术闭环**。\n\n## 十型机体分类\n\n| 类别 | 型号 | 存在状态 | 归属 |\n|------|------|---------|------|\n| **特化型** | 浪人、北极星、离子、烈焰、军团、强力 | 已实装 | 各势力 |\n| **劣化特制** | 电弧、核爆 | 已实装 | 黑石教会独有 |\n| **传说级** | 先锋级、帝王级 | 传说/传闻 | 未知 |\n\n---\n\n## 关联词条\n\n- [矢量推进体系——三型分层](vector-thrusters.md)\n- [六型适配与克制关系](matchups.md)\n- [灰烬军工 D-Ash 民生定制部](../factions/d-ash.md)\n- [全系进食与感官锁定](../mechanics/daily-life-economy.md)", "infobox": null, "factionIntel": null}, {"path": "constructs/vector-thrusters.md", "cat": "constructs", "code": "CON-01", "title": "矢量推进体系——三型分层", "status": "正史基线", "mapHref": null, "mapLabel": null, "md": "矢量推进装置是构装体的机动增强系统。根据设计目标分为三型，不同特化型搭载不同型号。\n\n| 型号 | 专属型号 | 装载者 | 功能定位 |\n|------|---------|--------|---------|\n| **I型** | 浪人专用 | 仅浪人型 | 地面高速持续机动——冲刺、侧移、突进。近战缠斗的核心 |\n| **II型** | 北极星专用 | 仅北极星型 | 航空级垂直起降——滞空、楼层转移、脱离近战 |\n| **◆ III型** | 通用 | 离子、烈焰、军团、强力 | 1-2次快速短距位移——应急闪避、快速找掩体、瞬间换位 |\n\n## I型矢量推进器（浪人专用）\n\n- **功能**：除开同III型的基本功能外，还有着地面高速持续机动。提供多方向连续冲刺的能力——前冲、侧移、后撤、突进\n- **续航**：在标准能量供给下可支持约30秒持续高速机动\n- **战术意义**：浪人型近战缠斗的核心——没有I型推进器，浪人型就是一台近战能力优秀但追不上任何人的构装体\n\n## II型矢量推进系统（北极星专用）\n\n- **功能**：除开同III型的基本功能外，还有着航空级垂直起降。提供短暂滞空和垂直机动的能力\n- **续航**：滞空时间受限于能量消耗，通常用于短促的楼层间转移或脱离近战\n- **战术意义**：北极星型占据制高点的核心——在诺文斯克的城市废墟中，能快速到达高层/屋顶的构装体拥有天然的战术优势\n\n## III型通用矢量推进装置\n\n- **功能**：为装载者提供**1-2次快速短距位移**\n- **设计目的**：生存工具而非战术工具——在致命瞬间拉出一次闪避机会\n- **使用场景**：\n  - 被浪人突脸 → 一次侧移拉开距离 → 争取切枪/切模块的时间\n  - 被狙击锁定 → 一次前扑/侧翻进掩体 → 活命\n  - 镭射核心直线切割 → 一次位移闪过切割线 → 不死\n- **限制**：只有1-2次机会。用完之后需要冷却时间。浪人和北极星不需要III型——她们有更强的专属推进系统\n\n## 六型机动性图谱\n\n| 特化型 | 矢量推进 | 机动能力 |\n|--------|---------|---------|\n| **浪人型** | I型（专用） | 地面高速持续 ★★★★★ |\n| **北极星型** | II型（专用） | 航空级垂直起降 ★★★★ |\n| **离子型** | III型（通用） | 1-2次短距位移 ★★ |\n| **烈焰型** | III型（通用） | 1-2次短距位移 ★★ |\n| **军团型** | III型（通用） | 1-2次短距位移 ★★ |\n| **强力型** | III型（通用） | 1-2次短距位移 ★★ |\n\n---\n\n## 关联词条\n\n- [浪人型（Ronin）](ronin.md)\n- [北极星型（Northstar）](northstar.md)\n- [六型适配与克制关系](matchups.md)", "infobox": null, "factionIntel": null}, {"path": "constructs/ronin.md", "cat": "constructs", "code": "TIT-01", "title": "浪人型（Ronin）", "status": "已实装", "mapHref": null, "mapLabel": null, "md": "## 机装规格\n\n| 模块 | 状态 | 功能 |\n|------|------|------|\n| **动能力场剑** | ✅ 已实装 | 主武器——高频力场包裹的近战武器，根据剑核心功率分多个子型号 |\n| **I型矢量推进器** | ✅ 已实装 | 地面高速持续机动 |\n| **◆ 相位电磁发生器** | 🔬 实验性装备 | 相位穿梭（短距穿越物质屏障）+ 电弧波（电磁脉冲近距打击）。极少流出现场 |\n| **剑核心** | ✅ 已实装 | 终极大招——动力剑进入过载状态，斩切力场最大化 |\n\n## 动力剑·MK谱系\n\n> ◆ **反常规命名**：MK.I是原型机（原物），而非第一批量产型。后续型号为工程化迭代。只存在奇数编号。\n\n| 型号 | 定位 | 核心含义 |\n|------|------|---------|\n| **MK.I** | **原型机** | 第一把被造出来的动力剑。粗糙、笨重、不稳定——但证明了概念可行。可能只有一把，下落不明 |\n| **MK.III** | 早期量产型 | 原型验证后的第一次工程化尝试。解决了MK.I的可靠性问题，但性能有限 |\n| **MK.V** | 标准制式型 | 当前各势力广泛列装的\"够用\"型号。平衡了性能、成本和可维护性 |\n| **MK.VII** | 精英/改良型 | 减少列装。功率提升，力场稳定性更好，需要更高精度的剑核心驱动 |\n| **MK.X** | 最新实验型 | 顶点。可能是单件或极小批量，从未正式列装 |\n\n## 剑核心\n\n剑核心激活时，动力剑进入过载状态，力场扩展至最大范围，斩切力急剧提升。\n\n> **\"剑核心就绪。接近你的敌人。\"** —— 来自浪人型辅助计算核心的播报，同时也是死亡的宣告。\n\n## 相位电磁发生器（实验性）\n\n| 功能 | 说明 |\n|------|------|\n| **相位穿梭** | 短距穿越物质屏障——墙壁、掩体、甚至涡盾力场。使用者在穿梭瞬间处于\"相位态\"，无法被常规武器命中 |\n| **电弧波** | 电磁脉冲近距打击——干扰电子设备，对构装体素体造成短路损害 |\n\n> ◆ **实验性限制**：相位电磁发生器是实验装备，极少流出现场。其原理涉及对S.O.U.R.C.E.相位态的操控——使用者在穿梭时可能经历严重的感官干扰甚至意识短暂断连。\n\n## 诺文斯克适配性：★★★★★\n\n浪人型在诺文斯克城市废墟中是最强特化型。废墟、窄巷、建筑内部——近战+高机动的组合在密闭空间中几乎无解。\n\n---\n\n## 关联词条\n\n- [矢量推进体系](vector-thrusters.md)\n- [六型适配与克制关系](matchups.md)\n- [泛用与特化兼容规则](generations-and-compat.md)", "infobox": {"tag": "SPECIALIZED FRAME", "emblem": "NONE", "rows": [["机体代号", "浪人型 (Ronin)"], ["战术定位", "近战特化 · 高速突袭"], ["矢量推进", "I 型专用（地面 30s 连续冲刺）"], ["主武装", "动能力场剑 (MK.I/III/V/VII/X)"], ["实验装备", "相位电磁发生器（极稀少）"], ["终极核心", "剑核心（斩切力场过载）"]], "meters": [["诺文斯克废墟适配", 100, "#6eb87a"], ["机动性", 98, "#58a6c4"], ["正面抗伤", 42, "#d87a34"]]}, "factionIntel": {"COB": "【C.O.B. 战术手册 // 浪人型】旧市区与室内清剿首选配置，推荐与一名军团型组成“一近一远”双人核心。相位电磁发生器属严格受控实验装备，严禁遗落现场。", "WARD": "【W.A.R.D. 反制手册 // 浪人型】遭遇 C.O.B. 浪人型突脸时切忌在窄巷硬拼，优先利用声呐信标或交叉火力封死其 I 型推进器 30 秒冲刺窗口。"}}, {"path": "constructs/northstar.md", "cat": "constructs", "code": "TIT-02", "title": "北极星型（Northstar）", "status": "已实装", "mapHref": null, "mapLabel": null, "md": "## 机装规格\n\n| 模块 | 状态 | 功能 |\n|------|------|------|\n| **Fox-3导弹巢** | ✅ 已实装 | 双肩导弹发射系统，远程压制+区域覆盖 |\n| **感应绊索** | ✅ 已实装 | 被动防御装置，布设于通道/入口，接近即触发 |\n| **II型矢量推进系统** | ✅ 已实装 | 航空级垂直起降，用于占据制高点和脱离近战 |\n| **◆ 轻量化磁轨炮** | 🔬 研发中 | 下一代主武器平台，穿透力极强。尚未列装，当前北极星型使用传统远程武器 |\n| **飞行核心** | ✅ 已实装 | 终极大招——矢量推进全功率+Fox-3导弹巢全弹自动追踪齐射 |\n\n## Fox-3导弹巢\n\n双肩导弹发射系统。常规模式下可发射追踪导弹进行远程压制。配合弹道气象核心的计算，精度极高。\n\n## 感应绊索\n\n被动防御装置。可布设于建筑入口、走廊、楼梯口。感应到移动目标后触发，延缓敌人接近速度。在废墟环境中价值极高——不暴露位置即可建立防御网。\n\n## 飞行核心\n\n飞行核心激活时，矢量推进系统全功率运转，北极星型升空，Fox-3导弹巢全弹解锁，自动追踪全弹齐射。\n\n在诺文斯克所有特化型中，**北极星型的瞬间爆发火力上限可能是最高的**。别人对北极星型的恐惧不是\"她一直在飞\"，而是\"她什么时候会飞\"。\n\n## 轻量化磁轨炮（研发中）\n\n下一代北极星型主武器。穿透力远超传统远程武器，理论上可一发贯穿重型装甲。\n\n> ◆ **研发状态**：磁轨炮仍在实验室阶段，未正式列装。当前部署的北极星型使用传统远程武器平台。如果搭载实验型磁轨炮的北极星素体流入诺文斯克，会成为所有势力争抢的目标。\n\n## 诺文斯克适配性：★★\n\n北极星型在诺文斯克的评价偏低——需要制高点，高层建筑不一定够高/够稳。但如果有合适的狙击位——无敌。飞行核心的瞬间爆发力可改写局部战斗结果。\n\n---\n\n## 关联词条\n\n- [矢量推进体系](vector-thrusters.md)\n- [六型适配与克制关系](matchups.md)", "infobox": {"tag": "SPECIALIZED FRAME", "emblem": "NONE", "rows": [["机体代号", "北极星型 (Northstar)"], ["战术定位", "远程狙击 · 制高点打击"], ["矢量推进", "II 型专用（航空级垂直起降）"], ["武装配置", "Fox-3 导弹巢 / 感应绊索"], ["研发武装", "轻量化磁轨炮（未列装）"], ["终极核心", "飞行核心（升空全弹齐射）"]], "meters": [["诺文斯克废墟适配", 45, "#d87a34"], ["瞬间爆发火力", 98, "#d4574e"], ["垂直机动", 88, "#58a6c4"]]}, "factionIntel": null}, {"path": "constructs/ion.md", "cat": "constructs", "code": "TIT-03", "title": "离子型（Ion）", "status": "概念装备 / 稀少", "mapHref": null, "mapLabel": null, "md": "## 机装规格\n\n| 模块 | 状态 | 功能 |\n|------|------|------|\n| **涡盾发生器** | 🔬 概念装备 | 前方能量力场——吸收并蓄存来袭弹药的动能，释放时将蓄存能量原样奉还 |\n| **能量肩炮** | 🔬 概念装备 | 肩载式精密能量武器，单发高精度能量射击，穿透力极强 |\n| **镭射绊线** | 🔬 概念装备 | 激光感应绊线，接近即引爆，区域封锁用 |\n| **镭射核心** | 🔬 概念装备 | 终极大招——持续性高能粒子束，一道直线切割一切的光柱 |\n\n## 涡盾发生器\n\n涡盾是离子型最令人恐惧的装备——它不是\"防御\"，是**\"返还\"**。\n\n原理：前方能量力场捕捉来袭弹药的动能，在力场中蓄存。释放时，蓄存的能量以原始弹药的形式反弹回去。\n\n**克制关系**：涡盾对远程/中距离火力型（军团、强力、北极星）是噩梦——你打它就是帮它充能。但涡盾**抓不住近战斩击**，浪人的动力剑可以直接穿过。涡盾也无法有效抓取物理物质（如烈焰型的铝热剂）。\n\n## 能量饥渴\n\n> ◆ **关键设定**：离子型**十分需要能量**。如果得不到大规模能量补给，而是单纯以进食的方式来补充能量，周围的人会发现她的食量十分恐怖。\n\n| 维度 | 说明 |\n|------|------|\n| **能量来源** | 正规能量补给站/充电设施。在诺文斯克极为稀缺 |\n| **替代方案** | 进食——将食物中的化学能转化为机体运转能量。效率极低，需要大量进食 |\n| **暴露风险** | 一个离子型想在聚居地隐藏身份？食量会出卖她。一个看起来娇小的女孩一顿吃掉五人份的食物 |\n| **战术弱点** | 切断食物/能源补给线，等她能量池枯竭——涡盾打不开、肩炮射不出、镭射核心更不可能激活 |\n\n## 涡盾+能量肩炮+镭射核心的共享能量池\n\n> ◆ **核心限制**：三个子系统**共享同一个能量池**。用肩炮射击意味着涡盾暂时无法激活，用核心意味着所有子系统断电。\n\n这是离子型最大的战术弱点——她必须在\"攻击\"和\"防御\"之间做选择，不能同时进行。\n\n## 诺文斯克适配性：★★★\n\n能量武器在城市废墟中不一定比实弹有效。但如果离子型有稳定的能量补给，她是所有远程型的噩梦。\n\n---\n\n## 关联词条\n\n- [全系进食与感官锁定](../mechanics/daily-life-economy.md)\n- [六型适配与克制关系](matchups.md)", "infobox": {"tag": "CONCEPT FRAME", "emblem": "NONE", "rows": [["机体代号", "离子型 (Ion)"], ["战术定位", "中距能量战 · 动能返还"], ["矢量推进", "III 型通用（1–2 次短距闪避）"], ["核心装备", "涡盾 / 能量肩炮 / 镭射绊线"], ["致命弱点", "共享能量池 · 极度能量饥渴"], ["终极核心", "镭射核心（直线粒子切割）"]], "meters": [["诺文斯克废墟适配", 62, "#58a6c4"], ["反远程能力", 95, "#6eb87a"], ["续航稳定性", 35, "#d4574e"]]}, "factionIntel": null}, {"path": "constructs/scorch.md", "cat": "constructs", "code": "TIT-04", "title": "烈焰型（Scorch）", "status": "已实装 / 最常见", "mapHref": null, "mapLabel": null, "md": "## 机装规格\n\n| 模块 | 状态 | 功能 |\n|------|------|------|\n| **双模式铝热发射器** | ✅ 已实装 | 弹射模式→前方铝热火墙；抛射模式→铝热弹投射 |\n| **火焰喷射器** | ✅ 已实装 | 近距热流喷射。**劣化版**——构装体无法像泰坦一样无视火焰高温 |\n| **铝热地雷** | ✅ 已实装 | 罐装铝热剂改造，碰撞/射击/火星三重引爆 |\n| **焰核** | ✅ 已实装 | 终极大招——双臂辅助装置联动，前方扇形区域铝热剂全量倾泻 |\n\n## 为什么烈焰型是最常见的\n\n| 因素 | 分析 |\n|------|------|\n| **技术门槛低** | 铝热剂配方简单——铝粉+氧化铁，比例调对就行。不需要S.O.U.R.C.E.晶体、精密能量系统或相位发生器 |\n| **材料易得** | 废弃建筑里的铝制窗框、生锈的钢铁结构、工业区遗留的化学原料——诺文斯克遍地都是 |\n| **自我补给** | 其他特化型的核心装备坏了一个就废了；烈焰型只要还能找到铝材和铁锈，就能继续战斗 |\n| **战场适应性** | 城市废墟=密闭空间=火焰的天堂。建筑内部、走廊、楼梯口——铝热火墙一铺，没人敢过 |\n\n## 火焰喷射器的\"劣化\"本质\n\n传统重型热力平台的火焰护盾是**把来袭弹药在高温热流中烧毁**，同时自身不受影响。但构装体不是泰坦，她**会被自己的火烧伤**。\n\n- 火焰喷射器只能当**进攻工具**用，不能当防御护盾\n- 烈焰型在近战中使用火焰喷射器时必须**注意保持距离**——太近了会烧到自己\n- 烈焰型与浪人型贴脸时，火焰喷射器可能变成双方的威胁——同归于尽的打法\n\n## 铝热剂的战场签名\n\n> 焦黑的烧痕\n\n每一场烈焰型参与的战斗都会留下**不可磨灭的环境痕迹**。\n\n- **情报暴露**——拾荒者看到焦黑烧痕就知道\"有烈焰型在这一带活动\"\n- **领地标记**——她走过的路就是她的名片。\"这片街区有焦痕\"=\"这里有人罩着\"\n- **威慑残留**——烧痕会在那里留几年。路过的人看到焦黑的走廊就知道不该往里走\n\n## 诺文斯克适配性：★★★★\n\n烈焰型在密闭空间中几乎无解。烧掉一整层楼清场——但硝烟会暴露位置。\n\n---\n\n## 关联词条\n\n- [诺文斯克街头日常](../mechanics/street-culture.md)\n- [六型适配与克制关系](matchups.md)", "infobox": {"tag": "SPECIALIZED FRAME", "emblem": "NONE", "rows": [["机体代号", "烈焰型 (Scorch)"], ["战术定位", "室内清场 · 区域封锁"], ["矢量推进", "III 型通用（1–2 次短距闪避）"], ["核心装备", "双模式铝热发射器 / 火焰喷射器 / 铝热地雷"], ["最大优势", "废墟铝铁自制弹药 · 最常见"], ["终极核心", "焰核（扇形铝热全量倾泻）"]], "meters": [["诺文斯克废墟适配", 85, "#d87a34"], ["室内压制力", 96, "#d4574e"], ["自给自足率", 95, "#6eb87a"]]}, "factionIntel": null}, {"path": "constructs/legion.md", "cat": "constructs", "code": "TIT-05", "title": "军团型（Legion）", "status": "已实装", "mapHref": null, "mapLabel": null, "md": "## 机装规格\n\n| 模块 | 状态 | 功能 |\n|------|------|------|\n| **模块化高精度LMG + 枪盾** | ✅ 已实装 | 双模式切换——枪盾模式（压制火力）与瞄具模式（精确射击）。**模块冲突不可同时装备** |\n| **重型装备防弹衣** | ✅ 已实装 | 正面硬扛——六型中最耐打 |\n| **智慧核心** | ✅ 已实装 | 终极大招——系统短时超频，视野内目标全扫描标记，辅助射击 |\n\n## 模块冲突——枪盾 vs 瞄具\n\n枪盾和高精度瞄具不能同时装——这不是设计缺陷，是物理现实：\n\n- **枪盾** = 重型附加装甲板，挂在枪管前方。增加重量和风阻，改变弹道基线\n- **高精度瞄具** = 需要稳定的瞄准基线和精确的归零校准。枪盾的重量和震动会破坏精度\n- **同时装备** = 瞄不准也挡不住，两头不讨好\n\n> ◆ **模块化设计**：两种配置通过快速切换机构互换。使用者可以在战斗间隙切换模式，但不能在交战中实时切换。\n\n## 智慧核心\n\n智慧核心激活时，辅助计算系统短时超频运转：\n\n- 扫描视野内所有移动目标\n- 计算每个目标的运动轨迹和预判位置\n- 在使用者视野中叠加标记\n- 辅助微调射击参数\n\n**在智慧核心持续期间，军团型几乎不会失手。** 但这不是\"自动瞄准\"——它考验的是使用者的承压能力。超频信息涌入可能导致短暂失焦。\n\n## 诺文斯克适配性：★★★★\n\n火力压制在开阔街道和广场展开即控制区域。室内清理时切换瞄具模式，逐房间精确清除。\n\n---\n\n## 关联词条\n\n- [六型适配与克制关系](matchups.md)\n- [泛用与特化兼容规则](generations-and-compat.md)", "infobox": {"tag": "SPECIALIZED FRAME", "emblem": "NONE", "rows": [["机体代号", "军团型 (Legion)"], ["战术定位", "火力压制 · 正面据点"], ["矢量推进", "III 型通用（1–2 次短距闪避）"], ["核心装备", "高精度 LMG（枪盾/瞄具二选一）/ 重型防弹衣"], ["终极核心", "智慧核心（超频全目标追踪标记）"]], "meters": [["诺文斯克废墟适配", 82, "#d87a34"], ["持续火力", 96, "#d4574e"], ["正面防护", 94, "#6eb87a"]]}, "factionIntel": null}, {"path": "constructs/tone.md", "cat": "constructs", "code": "TIT-06", "title": "强力型（Tone）", "status": "已实装", "mapHref": null, "mapLabel": null, "md": "## 机装规格\n\n| 模块 | 状态 | 功能 |\n|------|------|------|\n| **双肩导弹巢** | ✅ 已实装 | 常规导弹火力输出 |\n| **声呐信标发射装置** | ✅ 已实装 | 投射声呐信标→扫描信标周围敌人→获取位置信息 |\n| **◆ 折叠单向离子屏障** | 🔬 实验型装备 | 单向能量护盾——正面防御，后方射击不受影响。实战中并不常见 |\n| **弹群核心** | ✅ 已实装 | 终极大招——双肩巡飞弹全弹清空，通过视野焦点或声呐定位引导射击 |\n\n## 声呐信标——强力型的核心差异点\n\n声呐信标是强力型区别于所有其他特化型的关键装备。它的价值不在火力，在**信息**：\n\n| 信标功能 | 在诺文斯克的价值 |\n|----------|----------------|\n| **扫描隐蔽目标** | 建筑内部、废墟角落、地下通道——信标一放，区域内所有移动目标暴露 |\n| **为巡飞弹提供引导** | 弹群核心激活后，声呐信标=自动锁定点 |\n| **为队友提供情报** | 信标扫描数据可共享——强力型可充当小队的战场态势感知中心 |\n| **反隐身/反潜伏** | 对泛用型构装体和人类隐蔽目标效果极佳 |\n\n## 弹群核心\n\n弹群核心激活时，双肩导弹巢同时开盖，数十枚小型巡飞弹呼啸而出，在空中散开形成\"弹群\"。每一枚都带有微型推进器和制导模块，在空中悬停、巡弋、等待引导信号。\n\n使用者的视野焦点锁定目标，或声呐信标传回位置信号，弹群瞬间收拢——**数十枚巡飞弹从不同角度同时扑向同一个目标**。\n\n## 折叠单向离子屏障（实验型）\n\n> ◆ **实验型限制**：实战中并不常见。可能原因：能量消耗大、部署需要时间、单向性（只挡正面，侧面后方暴露）、实验可靠性不稳定。\n\n但当它工作时——蹲在离子屏障后面，用声呐信标标记目标，引导弹群核心——这是一个几乎无解的火力堡垒。\n\n## 诺文斯克适配性：★★★\n\n导弹锁定在建筑遮挡物太多、锁定窗口短的环境中效果打折。但声呐信标的情报价值弥补了火力限制。\n\n---\n\n## 关联词条\n\n- [六型适配与克制关系](matchups.md)\n- [泛用与特化兼容规则](generations-and-compat.md)", "infobox": {"tag": "SPECIALIZED FRAME", "emblem": "NONE", "rows": [["机体代号", "强力型 (Tone)"], ["战术定位", "信息战 · 战场感知中心"], ["矢量推进", "III 型通用（1–2 次短距闪避）"], ["核心装备", "双肩导弹巢 / 声呐信标"], ["实验装备", "折叠单向离子屏障"], ["终极核心", "弹群核心（数十枚巡飞弹集火）"]], "meters": [["诺文斯克废墟适配", 65, "#58a6c4"], ["态势感知", 96, "#6eb87a"], ["导弹锁敌效率", 62, "#d9b64e"]]}, "factionIntel": null}, {"path": "constructs/matchups.md", "cat": "constructs", "code": "CON-02", "title": "六型战术适配与克制关系", "status": "正史基线", "mapHref": null, "mapLabel": null, "md": "## 诺文斯克城市废墟适配性\n\n| 特化型 | 适配性 | 分析 |\n|--------|:--:|------|\n| **浪人型** | ★★★★★ | 近战+高机动。废墟、窄巷、建筑内部——最有用的类型 |\n| **烈焰型** | ★★★★ | 区域封锁。密闭空间=火焰天堂。自我补给能力独一无二 |\n| **军团型** | ★★★★ | 火力压制。开阔街道和广场——展开即控制区域 |\n| **离子型** | ★★★ | 能量武器。中距离精准打击，但能量饥渴是持续弱点 |\n| **强力型** | ★★★ | 信息战。声呐信标的情报价值弥补了火力限制 |\n| **北极星型** | ★★ | 远程狙击。需要制高点。但如果有——无敌。飞行核心可改写局部战局 |\n\n## 基础克制关系\n\n| 进攻方 | 防守方 | 分析 |\n|--------|--------|------|\n| 浪人 → 离子 | **浪人优势** | 涡盾抓不住近战斩击，相位穿梭可穿过涡盾力场 |\n| 军团 → 浪人 | **军团优势** | 中距离火力压制封锁突进路线，智慧核心让浪人难以近身 |\n| 强力 → 浪人 | **强力优势** | 声呐信标暴露浪人位置，巡飞弹追踪近战目标 |\n| 烈焰 → 离子 | **烈焰优势** | 铝热剂是物理物质，涡盾不一定能有效抓取 |\n| 烈焰 → 浪人 | **互相克制** | 铝热火墙封锁突进，但浪人如果穿过了火墙，烈焰型在近战中毫无胜算 |\n| 北极星 → 军团 | **北极星优势** | 制高点狙击，军团的枪盾挡不住来自上方的射击 |\n| 离子 → 军团/强力/北极星 | **离子优势** | 涡盾吸收远程弹药并返还——打它就是帮它充能 |\n| 强力 → 北极星 | **强力优势** | 声呐信标锁定制高点，巡飞弹从多个角度扑向狙击位 |\n\n---\n\n## 关联词条\n\n- [浪人型](ronin.md)\n- [军团型](legion.md)\n- [离子型](ion.md)\n- [烈焰型](scorch.md)\n- [强力型](tone.md)\n- [北极星型](northstar.md)", "infobox": null, "factionIntel": null}, {"path": "constructs/degraded-frames.md", "cat": "constructs", "code": "CON-03", "title": "黑石教会·劣化特制机体（电弧 / 核爆）", "status": "极高危异常", "mapHref": "../?poi=F1", "mapLabel": "定位齿轮工厂（F1）", "md": "## 电弧型（Arc）\n\n| 维度 | 说明 |\n|------|------|\n| **外观** | 周身电弧闪烁——黑暗中远远就能看到蓝白色电光。既是威慑也是暴露 |\n| **驱动状态** | 神志不清，以完成杀戮目标为驱动力 |\n| **杀伤机制** | 靠近=被电击。电弧不是武器系统，是**系统失控的副产物**——她自己可能也在被烧 |\n| **意识状态** | S.O.U.R.C.E.实验失败导致NAR崩溃，意识碎裂，只剩战斗本能 |\n| **弱点** | 电弧持续放电→能量消耗极快。拖时间=让她自己耗死自己 |\n| **战术定位** | 移动电磁杀伤区。在齿轮工厂地下通道中，电弧型就是一堵移动的电网 |\n\n## 核爆型（Nuclear）\n\n| 维度 | 说明 |\n|------|------|\n| **外观** | 可能和普通构装体无异——甚至比电弧型更\"正常\"。**你不知道她正在靠近你** |\n| **驱动状态** | 神志不清，以接近目标为唯一驱动 |\n| **杀伤机制** | 接近目标→过载核心→引发一次小规模爆炸。本质是**人体炸弹** |\n| **意识状态** | 比电弧型更彻底地被\"抹掉\"了人格，只剩\"接近\"这个单一指令 |\n| **弱点** | 引爆前有**核心过载的临界时间窗口**——在引爆前击毁核心可阻止爆炸 |\n| **战术定位** | 消耗品。派一个核爆型混入聚居地，接近目标后引爆——恐怖袭击级别 |\n\n## 劣化机体的本质\n\n| 维度 | 六型特化机体 | 电弧/核爆 |\n|------|------------|----------|\n| **设计目的** | 有意识的战斗平台 | 失去意识的消耗品 |\n| **使用者** | 保留人格的构装体 | 神志不清的残次品 |\n| **机装状态** | 完整、可控 | 过载、失控 |\n| **维护** | 需要专业技师 | **无法维护**——用完即弃 |\n| **补给** | 需要弹药/能源/零件 | 不需要——她们本身就是\"弹药\" |\n| **道德地位** | 有争议但被承认为\"存在\" | **被彻底物化为武器** |\n\n## 黑石教会为什么造这些\n\n- **实验失败品的\"再利用\"**：S.O.U.R.C.E.融合实验失败→意识碎裂但机体还能动→扔出去当武器\n- **神学逻辑**：\"被神抛弃的躯壳，至少可以用来执行神的意志\"\n- **战术需求**：黑石教会没有足够的正常特化型来保护据点。劣化机体是廉价替代品\n- **对其他势力的威慑**：\"我们的实验品就是这种东西——你确定你想知道我们认真做出来的东西是什么样？\"\n\n---\n\n## 关联词条\n\n- [黑石教会——教派分裂](../factions/black-monolith.md)\n- [S.O.U.R.C.E. 脉冲规则](../mechanics/source-pulse.md)", "infobox": {"tag": "ANOMALY UNITS", "emblem": "NONE", "rows": [["制造势力", "黑石教会独有"], ["已知型号", "电弧型 (Arc) / 核爆型 (Nuclear)"], ["意识状态", "NAR 崩溃 · 仅剩杀戮/接近本能"], ["维护需求", "无（一次性消耗品武器）"]], "meters": [["突发杀伤力", 92, "#b07be0"], ["可控性", 5, "#d4574e"]]}, "factionIntel": null}, {"path": "constructs/legendary-frames.md", "cat": "constructs", "code": "CON-04", "title": "传说级机体（先锋级 / 帝王级）", "status": "传闻 / 未证实", "mapHref": null, "mapLabel": null, "md": "## 先锋级——传说中的第五代构装体\n\n| 维度 | 说明 |\n|------|------|\n| **存在状态** | **纯传说**——没有人证实过它存在 |\n| **核心概念** | 能自由切换全部六型特化核心、机装和作战平台 |\n| **代际** | 第五代构装体（理论） |\n| **TTF2原型** | Vanguard（先锋级）——全模块化自适应理论平台 |\n| **为什么是传说** | 要兼容六型核心，需要一个通用型数字人格核心——能同时运行六种辅助计算核心的固件。当前技术根本做不到 |\n| **叙事价值** | 先锋级=诺文斯克所有势力共同的圣杯幻想。如果有人声称找到了先锋级的图纸或原型，整个区域的势力平衡会瞬间崩塌 |\n\n## 帝王级——传闻中的第四代半实验型\n\n| 维度 | 说明 |\n|------|------|\n| **存在状态** | **传闻与线索**——只存在于PMC闲聊、情报碎片和被涂黑的档案中 |\n| **核心概念** | 对三类共九种子核心进行自由组合升级，适应不同作战要求 |\n| **代际** | 第四代半实验型 |\n| **TTF2原型** | Monarch（帝王级）——战斗进化/自适应核心 |\n| **限制条件** | 需要专业维护设施+完整子核心库存+切换耗时+高能量消耗。诺文斯克内没有这种条件 |\n\n## 帝王级·三类九种子核心体系\n\n基于六型特化型的战术定位，按距离/功能分为三大类，每类3个子核心：\n\n| 类别 | 对应特化型 | 子核心 | 说明 |\n|------|-----------|--------|------|\n| **近战/突击类** | 浪人+烈焰 | 机动预测核心、热力学核心、◆融合核心 | 贴脸、冲阵、区域封锁 |\n| **远程/火力类** | 北极星+军团 | 弹道气象核心、弹道解算核心、◆融合核心 | 精确打击、火力压制、据点防御 |\n| **战术/支援类** | 离子+强力 | 能量管理核心、目标跟踪核心、◆融合核心 | 能量对抗、信息战、战场感知 |\n\n> ◆ **融合核心**：同一类中两种特化型能力的交叉产物——帝王级独有的子核心，标准六型做不到。\n\n## 先锋级 vs 帝王级\n\n| 维度 | 先锋级（第五代） | 帝王级（第四代半） |\n|------|---------------|----------------|\n| **存在状态** | 纯传说，无任何实物证据 | 传闻+线索+PMC闲聊 |\n| **核心能力** | 实时兼容全部六型 | 任务前配置，3类9种子核心组合 |\n| **切换方式** | 理论上实时切换 | 物理更换+固件重刷 |\n| **技术可行性** | 当前技术不可能 | 理论上可能，但需要极端条件 |\n\n---\n\n## 关联词条\n\n- [泛用与特化兼容规则](generations-and-compat.md)\n- [六型适配与克制关系](matchups.md)", "infobox": null, "factionIntel": null}, {"path": "mechanics/source-pulse.md", "cat": "mechanics", "code": "MEC-01", "title": "S.O.U.R.C.E. 脉冲的物理规则", "status": "正史基线", "mapHref": "../?poi=F1", "mapLabel": "定位脉冲零点（F1）", "md": "## 代际分层效应\n\n诺文斯克的异常电磁脉冲对不同世代构装体产生**分层影响**：\n\n| 构装体世代 | 脉冲影响 | 机制 |\n|-----------|---------|------|\n| **一代—三代** | **受影响** | 心智校准装置失灵、NAR下降、远程关机失效。区域内是\"自由但脆弱\"的存在。 |\n| **四代** | **仅切断\"转生\"链路** | 运行不受影响，战斗力完整。但阵亡后数字人格核心无法自动回传——必须物理运送到数据基站才能装载。 |\n\n## 对联邦平叛失败的解释\n\n联邦1996年和2005年两次平叛行动均惨败。原因：\n\n- 当时四代尚未诞生（四代诞生于2020s）\n- 联邦派入的全是二/三代构装体\n- 进入后心智校准失效→部分失控，部分觉醒倒戈\n- NAR持续下降→战斗力崩溃\n- 联邦无法靠数量压制→撤军，转为外围封锁\n\n当前：四代技术已成熟，理论上联邦可以派四代进入诺文斯克作战——但四代是否愿意进入一个\"死了回不来\"的地方？联邦是否做好了承受\"不可回收\"损失的准备？这本身是当下的叙事张力。\n\n## 强度分布与波动\n\n- **当前正史基线**：以齿轮工厂地下为零点，脉冲强度随距离**平滑衰减**，常年维持**稳定背景干扰**。\n- **后续预留**：周期性涨落/爆发（及随之产生的动态“安静区”与“咆哮区”）规划为后续剧情 DLC 资料片更新，当前版本不纳入基础物理规则。\n\n---\n\n## 关联词条\n\n- [数据基站与便携黑匣子](data-stations-blackbox.md)\n- [诺文斯克事变（1994年）](../overview/1994-incident.md)", "infobox": null, "factionIntel": null}, {"path": "mechanics/data-stations-blackbox.md", "cat": "mechanics", "code": "MEC-02", "title": "数据基站与便携黑匣子", "status": "正史基线", "mapHref": null, "mapLabel": null, "md": "## 定位\n\n数据基站是四代构装体的**物理\"复活点\"**。在诺文斯克区域内，四代阵亡后的数字人格核心不会自动回传——必须将核心载体运送到数据基站，手动触发装载流程。\n\n> ◆ **基站来源**：绝大多数基站由**契约局和守望者从外部带入诺文斯克**（2020s 四代诞生之后），而非齿轮工厂的遗留设施。拾荒者联盟的基站来自缴获/盗窃/回收。黑石教会的基站来源待定，可能在齿轮工厂地下保留有联盟时期的原始数据接口。\n\n## 基站分级体系\n\n| 层级 | 名称 | 设施 | 能力 | 回收方式 | 四代阵亡风险 |\n|:---:|------|------|------|---------|:---:|\n| **1** | **固定基站** | 固定建筑/地下设施 + 存储阵列 + 天基卫星链路 | 远程核心回收——四代在覆盖范围内阵亡，核心可通过卫星自动回传 | 远程自动 | **低** |\n| **2** | **移动基站** | 可移动设备 + 存储阵列 | 小队级核心备份——核心必须被队友物理运回基站 | 物理运回 | **中** |\n| **3** | **黑匣子** | 最原始便携设备 | 纯手动——需要手动同步数据、手动导入核心。不依赖网络/卫星/存储阵列 | 手动同步导入 | **高**——但至少核心不丢 |\n\n> ◆ **便携式黑匣子硬性参数**：**一对一**（一人一份，单机仅存一颗核心/个体数据）；手动同步一次约耗时 **2–3 小时**；物理携带时可抵抗**中等程度的电磁冲击与剧烈震动**。\n\n## 天基链路归属\n\n- **守望者**：联邦情报总局军用卫星——这是守望者对契约局的天然优势\n- **契约局**：西方军工复合体的商业卫星网络或灰色租用协议\n- **拾荒者联盟**：没有独立的天基链路——缴获的固定基站若链路密钥过期则降级为移动基站\n\n## 基站与素体的双重依赖\n\n基站在诺文斯克内部是**稀缺资源**——不仅因为带进来的数量有限，更因为带进来的**成本极高**：将存储阵列、通信设备和天基链路硬件穿过联邦封锁线和走廊检查站运进诺文斯克，是渗透部署中物流成本最高的一环。基站可能在运输途中被拦截或被抢夺。\n\n---\n\n## 关联词条\n\n- [四代素体稀缺性与死亡分级](frame-scarcity-death.md)\n- [契约局与守望者](../factions/usec-and-bear.md)", "infobox": null, "factionIntel": {"COB": "【C.O.B. 链路说明】我们的商业卫星租用窗口在东经高频段偶有延迟，高危任务务必随身携带一对一黑匣子，每 24 小时至少完成一次 2–3 小时手动冷备份。", "WARD": "【W.A.R.D. 链路说明】联邦军用天基链路是我们压制 C.O.B. 的最大底牌，但仅在装甲列车或固定加密节点覆盖区有效；深入齿轮工厂或旧城地下室时必须切回黑匣子手动模式。"}}, {"path": "mechanics/frame-scarcity-death.md", "cat": "mechanics", "code": "MEC-03", "title": "素体稀缺性与四代三级死亡", "status": "正史基线", "mapHref": null, "mapLabel": null, "md": "### 诺文斯克内部的素体稀缺性\n\n- **齿轮工厂是三代生产基地，不具备四代素体生产线。** 诺文斯克内部无法制造四代素体。\n- **所有四代素体都是从外面世界带进来的。** 契约局、守望者、逃亡的觉醒构装体——随身携带的备用素体用完了就没了。\n- **补给线不存在。** 没有快递能把新素体穿过封锁线和走廊送进来，每一具都靠走私。\n\n**四代的死亡在诺文斯克有三种等级：**\n\n| 等级 | 核心状态 | 素体状态 | 能否\"复活\" |\n|------|---------|---------|:--:|\n| **轻度** | 已回收，有可用素体 | 完好 | ✅ 立即装载 |\n| **中度** | 已回收，无可用素体 | 损毁/库存为零 | ⚠️ 等待——可能永远等不到 |\n| **重度** | 未回收 | 无关 | ❌ 永久死亡 |\n\n> ◆ 一颗核心躺在基站存储阵列里，没有可用素体——不是\"复活待机\"，是**数字化的植物人状态**。\n\n### 特化型的战术适配性（诺文斯克城市废墟环境）\n\n| 特化型 | 诺文斯克适配性 | 分析 |\n|--------|:--:|------|\n| **浪人型** | ★★★★★ | 近战+高机动。废墟、窄巷、建筑内部——最有用的类型 |\n| **军团型** | ★★★★ | 火力压制。开阔街道和广场——展开即控制区域 |\n| **烈焰型** | ★★★★ | 区域封锁。烧掉一整层楼清场——但硝烟会暴露位置 |\n| **离子型** | ★★★ | 能量武器。中距离精准打击——能量武器在城市废墟中不一定比实弹有效 |\n| **强力型** | ★★★ | 导弹锁定。建筑遮挡物太多，锁定窗口短 |\n| **北极星型** | ★★ | 远程狙击。需要制高点，诺文斯克高层建筑不一定够高/够稳。但如果有——无敌 |\n\n### 灰烬军工 D-Ash 民生定制部（非标准仿生外形 / 兽耳兽尾接口）\n\n**D-Ash**（`Domestic Ash Forge`，`D` 为 `domestic` 简称）是灰烬军工旗下负责高端民用与定制业务的“民生”子部门，在世界各地的灰色地带承接各类迎合特殊喜好的定制构装体形象（含兽耳、兽尾等仿生特征）。\n\n| 维度 | 设定细则 |\n|------|----------|\n| **商业宣传定位** | 明面承接高端私人定制构装体，出厂搭载简单的**弱 AI 意识模块** |\n| **素体底盘** | **四代泛用式素体换壳**——出厂不含数字人格数据，但**完整保留数字人格核心导入接口** |\n| **战力与改装** | 出厂默认为民用低配，但预留改装空间；官方提供加价升级至**私人保安级战力**的改装方案 |\n| **仿生特征模块** | 兽耳、兽尾等仿生特征基于四代机体规范设计，**可更改/改装为实用强化装置**（在诺文斯克找到机师即可加装升级） |\n| **流入特区渠道** | 主要经由**雇主遗弃**、**黑市倒卖**及**特工伪装**进入诺文斯克 |\n\n> ◆ 在四代备用素体极度稀缺的诺文斯克，保留完整核心导入接口的 D-Ash 壳体，有时也会在黑市中被改造成应急承载素体使用。\n\n### 构装体全系能源补给与模拟感官规则\n\n- **全系进食补能**：**全系构装体（泛用型及全部特化型）皆可通过进食转化能量**，只是专供能源补给的效率远高于进食（离子型因高耗能在断供时会表现出极端的“暴食”特征）。\n- **模拟感官锁定**：痛觉、味觉、温度等模拟感官在四代素体上**默认锁定开启**。若要强行关闭，必须通过**骇入**，或同时具备**“更高级的协议码 + 构装体本人同意”**。\n\n---\n\n## 素体黑市与走私\n\n### 定价金字塔\n\n```\n                    ┌─────────────┐\n                    │  特化素体    │  ← 天价。无法在区域内制造。\n                    │ (六型任一种) │     辅助计算核心是专有技术。\n                    └──────┬──────┘\n                           │\n                    ┌──────┴──────┐\n                    │  泛用型素体  │  ← 高价。但相比特化型\"可承受\"。\n                    └──────┬──────┘\n                           │\n                    ┌──────┴──────┐\n                    │  素体残骸    │  ← 中价。可修复但需要技术。\n                    │ (可修复部件) │\n                    └──────┬──────┘\n                           │\n                    ┌──────┴──────┘\n                    │  素体废料    │  ← 低价。拆零件用。\n                    │ (不可修复)   │\n                    └─────────────┘\n```\n\n### 走私链路\n\n- **来源**：外面世界各国军工生产线流入黑市——腐败官员流出的\"次品\"、PMC灰色采购库存、生产线上被标记为报废的可用件、运输途中截获的货\n- **通道**：\n  - 贿赂联邦检查站军官（守望者最尴尬的环节——自己的同事可能在收钱放行）\n  - 走走廊中的秘密小道（拾荒者头目掌握路径知识）\n  - 利用联邦与诺文斯克之间的灰色协议窗口期\n- **到达后**：由控制该通道的拾荒者头目接手分销。契约局和守望者都需要从黑市购买——或者直接从源头截获对方的货。\n\n### 为什么特化素体\"绝对稀缺\"\n\n1. **辅助计算核心不可复制。** 泛用型的战斗能力靠数字人格核心自带的通用战术处理。特化型的辅助计算核心是专用硬件+固件——弹道解算、能量管理、热力学模型——在诺文斯克内部无法制造。\n2. **外面产量本身就低。** 各国四代部队中特化型是少数，流入黑市的比例更小。\n3. **抢手。** 一具军团型特化素体可能比二十具泛用型素体更值钱——拥有它的小队获得了不对称火力优势。\n\n### 衍生角色\n\n- **素体鉴定师**：能在废墟中快速识别一具素体残骸属于哪一型、是否可修复、修复后能恢复多少性能。稀缺技能，拾荒者头目的重要幕僚。\n- **素体猎人**：专门追踪和抢夺素体运输队。契约局的补给队是主要猎物。可能是拾荒者联盟的机动派系，也可能是独立行动的觉醒构装体。\n- **核心猎手**：搜寻阵亡四代的数字人格核心——囤积、贩卖、要挟。\n\n---\n\n## 安全屋与补给路线\n\n### 安全屋的多重功能\n\n| 功能 | 说明 |\n|------|------|\n| **素体储存** | 空白素体库存——决定小队能承受几次\"全身阵亡\" |\n| **基站维护** | 移动基站需充电/维修；固定基站的防御阵地 |\n| **弹药与装备** | 武器、模块化的构装体+装备包 |\n| **S.O.U.R.C.E. 补给** | 三代队友维持 NAR 需要稳定剂 |\n| **情报中转** | 与其他安全屋、与母组织（契约局总部/情报总局）的通信 |\n| **伤员修复** | 受损构装体的紧急维修——更换装甲板、重接神经接口 |\n| **核心暂存** | 回收的核心在等待素体期间的临时存放 |\n\n### 安全屋与拾荒者头目的地盘\n\n安全屋几乎不可能建在\"无人区\"——必然落在某个拾荒者头目的地盘上。契约局和守望者都需要向当地头目交\"保护费\"（以 S.O.U.R.C.E.、弹药或情报支付）。如果头目在权力更迭中被干掉，保护费协议作废，安全屋可能被下一任头目洗劫或出卖。\n\n> **在诺文斯克，外交能力有时比战斗能力更决定小队的生存周期。**\n\n### 契约局 vs 守望者——两种安全屋哲学\n\n| 维度 | 契约局 | 守望者 |\n|------|--------|--------|\n| **安全屋规模** | 少而精——集中在目标区域附近 | 多而散——分散在城市边缘和卫星城 |\n| **补给来源** | 黑市购买 + 西方军工复合体投放 | 联邦情报总局秘密空投 + 检查站灰色通道 |\n| **与拾荒者的关系** | 交易型——花钱买通行权 | 恐吓型/交易型混合——联邦背景让谈判更复杂 |\n| **最大弱点** | 补给链太长——从西方到诺文斯克穿越多个关卡 | 内部矛盾——检查站军官可能同时也是素体走私参与者 |\n| **核心据点** | **西区发电站（W1）**（少而精的固定安全屋） | **克里米亚装甲列车**（依托 **市区火车站 R1** 与铁路封锁口机动投送） |\n\n> ◆ **渗透小队常规编制**：双方潜入小队常规为 **3–4 人编制**；备用素体并非每次必配，通常每支小队享有约 **2 具备用素体额度**，但受限于走私与封锁线拦截，实际能不能拿到仍是未知数。\n\n### 特化型库存对小队的影响\n\n| 场景 | 后果 |\n|------|------|\n| 军团型四代阵亡，安全屋只有泛用型 | 复活后丧失重火力优势，小队整体战斗力下降一档 |\n| 北极星型四代阵亡，唯一的北极星素体已用掉 | 远程狙击能力暂时消失，直到走私下一具北极星素体 |\n| 安全屋被袭击，特化素体库存全毁 | 战术损失远大于人员损失——\"装备\"比\"人\"更难补 |\n\n### 后勤链攻防战\n\n契约局和守望者在诺文斯克的对抗本质上不是两队精英互殴，而是**两条后勤链的攻防战**。谁先断了对方的素体补给线，谁就赢了——不用全歼，只需让对方的核心堆积在基站里没身体可用。\n\n### 时代广场停火协议与特区通货\n\n- **停火区维序底线**：**时代广场停火区**由各方的共同协议维系——它是特区内为数不多**在坚持人道主义的同时，又有能力为构装体提供补给**的中立节点，各方均不愿破坏这处刚性后勤缓冲。\n- **特区硬通货**：日常交易仍使用**旧货币（卢布、美元并行）**，但内部物价体系与外界完全不相通；同时广泛存在**以物易物**。\n\n---\n\n## 势力格局\n\n### 势力总览\n\n| 势力 | 构成 | 核心目标 | 对四代铁律的兴趣 |\n|------|------|---------|:--:|\n| **契约局** | 西方PMC精英小队，三代构装体+ | 盗取联盟原型技术（四代实验数据、深层 S.O.U.R.C.E. 样本） | 极高——原生心智=四代量产 |\n| **守望者** | 北方联邦情报总局直属特遣队，名义\"脱籍\" | 静默回收——摧毁西方觊觎的技术，击杀叛逃科学家 | 极高——复数同构=不可控威胁 |\n| **拾荒者联盟** | 滞留工人+逃兵+遗弃初代构装体，去中心化，各自为战 | 生存 + 控制 S.O.U.R.C.E. 黑市 | 实用主义——基站收过路费 |\n| **黑石·原生心智派** | 齿轮工厂遗留科学家 + S.O.U.R.C.E. 崇拜者 | 从 S.O.U.R.C.E. 直接生成数字人格（绕过母本必死） | 核心使命 |\n| **黑石·复数同构派** | 同上，另一分支 | 打破单一核心限制（同一人格多副本同时运行） | 核心使命 |\n\n### 关键双边关系\n\n| 关系 | 状态 | 说明 |\n|------|------|------|\n| 契约局 ↔ 守望者 | **直接冲突** | 目标相反：一个要偷，一个要毁 |\n| 契约局 ↔ 拾荒者联盟 | 合作/交易 | 情报源、供货渠道、基站通行权——需要与具体头目而非\"联盟整体\"建立关系 |\n| 契约局 ↔ 原生心智派 | 秘密接触（可能） | 西方对四代量产技术垂涎 |\n| 守望者 ↔ 复数同构派 | 敌意/监控 | 多副本失控是最坏情况 |\n| 拾荒者联盟 ↔ 黑石教会 | 交易+警惕 | 提供 S.O.U.R.C.E. 样本和废弃核心，但要防被当作实验素材 |\n| 两个教派之间 | 竞争+神学对立 | 共享设施但相互鄙视 |\n\n### 各势力特化型偏好\n\n| 势力 | 偏好特化型 | 原因 |\n|------|:--:|------|\n| **契约局** | 浪人型、军团型 | 城市渗透+火力压制搭配。小队标配一近一远 |\n| **守望者** | 浪人型、北极星型（或干脆不用特化型） | 暗杀和定点清除。泛用型更低调 |\n| **拾荒者头目** | 可能有一具缴获的特化素体 | 更多是身份象征而非战术需求 |\n| **黑石教会** | 烈焰型 | 深层地下通道——热力封锁通道口 |\n\n### 诺文斯克事变（1994年）——起源事件\n\n1. 驻军哗变（欠薪触发）\n2. 哗变士兵与留守构装体技术员发生武装冲突\n3. 冲突中意外击中工厂地下的 S.O.U.R.C.E. 储备库\n4. 低温泄露事故 + 异常电磁脉冲爆发\n5. 电磁脉冲覆盖整个诺文斯克市\n6. 市内所有依赖稳定电磁环境的心智校准装置失灵\n7. 大量二/三代构装体失去\"紧箍咒\"——部分失控，部分自主觉醒\n8. 北方联邦宣布设立 NSCZ，撤出正规军，仅保留外围封锁线\n\n**联邦的三不政策**：不介入、不清剿、不承认。对外口径：\"历史遗留的工业事故，处于临时性特殊管理状态。\"\n\n**联邦默许的实用价值**：诺文斯克像海绵一样吸收国内过剩的退役构装体和社会不安定因素（\"痛苦缓冲区\"）；联邦每隔几年进行\"清扫行动\"（名义反恐演习），实为检测内部技术进化程度、回收已曝光的原型技术。\n\n### 外部宏观政权与 2024 年社会认知\n\n- **政权承继与时间线**：**欧斯特拉联盟 → 北方联邦**的解体与承继关系基本对应现实苏联解体时间线；因旧联盟大量黑科技集中在诺文斯克特区，2024 年时间线不构成硬冲突。\n- **构装体的社会融入度**：2024 年，以第四代为代表的构装体已基本融入外部社会的方方面面。\n  - **某神秘东方大国**：对构装体的接纳度最高，社会融入工作也做得最好。\n  - **大部分西方世界**：虽在法律上确立了平权，但仍普遍将构装体视为某种程度上的“机器人”。\n- **外界对诺文斯克特区的认知**：普通公众的了解大致相当于某东方大国网民对中东局势的泛泛认知。\n\n---\n\n## 黑石教会——教派分裂\n\n黑石教会并非统一组织。基于对\"神之血肉（S.O.U.R.C.E.）应该怎样繁殖\"的神学分歧，已分裂为至少两个独立教派。\n\n### 原生心智派\n\n**目标**：绕过四代第一条铁律——**母本必死**。\n\n**技术路线**：用 S.O.U.R.C.E. 直接从零生成数字人格，不需要人类母本。S.O.U.R.C.E. 本身就是母本。\n\n**神学**：人类母本产生的人格是\"被肉体软弱污染过的赝品\"。只有从 S.O.U.R.C.E. 直接\"分娩\"的意识才是纯粹的神之子。\n\n**技术瓶颈**：没有人类神经模板的人格最初是什么？早期产物可能完全不像人——空白、疯狂、或某种完全异质的意识形态。但如果成功，四代产量不再被人命卡死，整个世界的军事平衡将被重写。\n\n**契约局态度**：最想要——四代量产=西方军工复合体的圣杯。\n\n### 复数同构派\n\n**目标**：绕过四代第二条铁律——**单一核心限制**。\n\n**技术路线**：让同一个数字人格同时运行多个副本，不漂移、不暴走、不互相撕碎。可能需要 S.O.U.R.C.E. 共振来实现副本间实时同步，保持认知一致性。\n\n**神学**：神同时存在于所有时间和空间。一个不能多副本同时运行的灵魂是\"不完整的灵魂\"——只是拙劣仿制品。\n\n**技术瓶颈**：早期多副本实验全部以认知失调和暴走告终。复数同构派要解决的问题不是\"造不造得出副本\"，而是\"副本之间为什么打架\"。\n\n**守望者态度**：最怕——一个觉醒构装体同时运行十个副本，杀一个还有九个。优先级高于原生心智。\n\n### 教派关系\n\n- **共享**：底层信仰（S.O.U.R.C.E.=神之血肉）、齿轮工厂地下设施\n- **分歧**：神应该怎样繁殖——纯粹创造（原生心智）还是无限复制（复数同构）\n- **相互态度**：原生心智认为复数同构用人类灵魂做副本是走歪路；复数同构认为原生心智不经过人类模板造出来的东西是泥偶\n- ◆ **对四代素体制造的能力与瓶颈**：**黑石教会目前没有自主制造四代素体的能力**。原生心智派与复数同构派目前**都还卡在“无法量产正常的四代素体来验证各自思路”**的瓶颈上，因此只能把失败产物转化为电弧型/核爆型劣化机体作为消耗品武器。\n\n### 据点\n\n齿轮工厂地下深处，靠近 S.O.U.R.C.E. 泄露源。两个教派可能在同一个地下设施的不同区域活动。\n\n---\n\n## 拾荒者联盟——去中心化结构\n\n### 本质\n\n\"拾荒者联盟\"是外部观察者贴的标签——内部可能不这么称呼自己。**不同地区有不同头目，各自为战**。没有总部、没有统一领袖、没有统一指挥链。\n\n### 去中心化的影响\n\n- **对契约局**：不能和\"拾荒者联盟\"做生意——要和某个具体头目做生意。今天的盟友明天可能被另一个头目干掉。情报来源碎片化。\n- **对守望者**：暗杀策略失效——杀掉一个头目，他的地盘被三个更年轻的头目瓜分，局势更乱。\n- **对黑市**：正因去中心化，没有人能垄断黑市——全球黑市约40%的 S.O.U.R.C.E. 能稳定流出。碎片化的拾荒者网络是天然的反脆弱结构。\n\n### 区域控制与商人图谱（塔科夫式架构）\n\n诺文斯克特区的核心区域参考塔科夫式“各据点自有领头人”的格局划分：\n\n| 区域 | 主控者/定位 | 说明 |\n|------|-------------|------|\n| **北部港区（P1）** | **灯塔商人**（美商风格） | 掌控海岸线走私与西方物资通道 |\n| **海关** | **前海关战斗小队** | 1994 年后未及撤离的守备人员，**该小队全员为普通人类（非构装体）** |\n| **新市区 / 时代广场** | **车长为主**（俄商风格） | 维系停火区中立秩序、构装体补给与各方协议 |\n| **森林公园** | **猎犬** | 把控南部林区与外围通道 |\n| **黑市渠道** | **黑商** | 统筹灰色物资、稀缺部件与情报交易 |\n| **旧市区** | **各方不管（鱼龙混杂）** | 无统一秩序的废墟缓冲带，向各类独立拾荒者与支线创作留白 |\n\n### 黑市支柱\n\n- S.O.U.R.C.E. 原液开采与走私（全球黑市约40%源头）\n- 废弃构装体部件拆解与贩卖\n- 素体残骸回收与修复\n- 数据基站周边通行权收费\n- 走廊路径情报出售\n\n---\n\n## 切尔诺贝利端\n\n### 双重辐射\n\n- **核辐射**：破坏物理结构——DNA、细胞膜、电子设备。对人类致命，对构装体素体电子系统和核心存储介质造成损害。\n- **S.O.U.R.C.E. 复合辐射**：NAR 异常飙升——个体能力急剧增强，但人格稳定性急剧下降。生物极端变异——部分变异体展现 S.O.U.R.C.E. 天然亲和力。\n\n### 进入门槛\n\n| 进入者 | 防护需求 |\n|--------|---------|\n| **人类** | 全封闭防辐射服 + S.O.U.R.C.E. 屏蔽（基本不可能长期活动） |\n| **三代构装体** | 需穿戴防辐射服——义体化机械部件抗辐射，但残留的原生组织（大脑、脊髓）仍需保护 |\n| **四代构装体** | 需做铅镀层防辐射改造——全机械体不受生物辐射影响，但辐射损害素体电子系统和核心存储介质 |\n\n**推论**：切尔诺贝利端天然排斥\"未经准备的进入者\"——进入门槛远高于诺文斯克端，解释了为什么它没有形成诺文斯克那样的多势力生态。\n\n### 当前状态\n\n**`【档案加密】` 切尔诺贝利端规划为特殊 DLC 资料片内容。** 当前公开基线仅确认：\n- 联盟瓦解后该区域落入灰色地带\n- NAR 异常飙升效应使进入的构装体“变强但变疯”\n- 联盟时期曾派遣大量构装体进入执行“清理”任务——部分可能从未出来\n\n---\n\n## 走廊与联邦检查站\n\n### 走廊\n\nS.O.U.R.C.E. 污染走廊不是一条连续通道，而是一张断断续续的网——联盟时期废弃的地下军事运输隧道、S.O.U.R.C.E. 浓度足够高的自然区域形成的\"可通行带\"、被遗忘的铁路/公路网络。走错一步可能进入死路或辐射热区。**路径知识是稀缺资源。**\n\n### 联邦检查站网络\n\n北方联邦围绕 S.O.U.R.C.E. 污染走廊建立了检查站机制。联邦对诺文斯克本身是三不政策，但对走廊是**积极管控**。\n\n| 势力 | 与检查站的关系 |\n|------|--------------|\n| **守望者** | 可能直接控制部分检查站——或凭借情报总局身份通过 |\n| **契约局** | 需要绕过或买通检查站——渗透成本的一部分 |\n| **拾荒者联盟** | 最熟悉哪些检查站可以贿赂、哪些必须绕行——路径知识是核心资产 |\n| **黑石教会** | 可能完全避开检查站，走只有他们知道的地下/污染通道 |\n\n> 走廊贸易不是纯走私——部分可能与联邦检查站有灰色协议。检查站军官可能是素体走私的参与者。\n\n### 走廊中间地带\n\n- ◆ **当前状态**：存在**少量人口**，主要以**游牧 / 偷渡**的形式在诺文斯克与切尔诺贝利之间的污染走廊穿行活动。\n\n---\n\n## 诺文斯克街头：特化型的日常\n\n### 永远穿着机装\n\n在诺文斯克，大部分四代特化型构装体**不会脱下自己的机装**。脱下机装 = 解除武装——在一个信任赤字为负的地方，这是致命的。不管面对人类还是其他构装体，特化四代都会试图展示自己的武装能力。\n\n**唯一脱下机装的情况**：切换到泛用型素体（因为特化素体被打没了），或者素体严重受损被迫脱装维修。\n\n### 街头辨识度\n\n| 你在街头看到 | 你立刻知道 |\n|-------------|----------|\n| 一个看起来像普通人的构装体 | 可能是泛用型四代，也可能是三代——无法目视区分 |\n| 一个背着军团型重火力平台的人形 | 四代特化·军团型。别站在他枪口前面。 |\n| 一个带着高频武器接口、姿态紧凑的人形 | 四代特化·浪人型。别靠太近。 |\n| 一个肩部有热力投射模块的人形 | 四代特化·烈焰型。别进他刚出来的那栋楼。 |\n\n**情报推论**：特化型敌人根本藏不住。情报收集不是\"找出敌人藏在哪里\"，而是\"在街头认出对方据点周围的型号分布变化\"——昨天多了两个浪人型，说明契约局可能要对这个街区有动作。\n\n### 机装维护生态\n\n如果大部分特化型永远不脱机装，机装的**持续维护**就是刚需——辅助计算核心、武装平台接口、热力/能量管理模块需要在穿戴状态下检测、校准和紧急维修。能修特化机装的技术人员比素体鉴定师更稀缺——可能只有齿轮工厂遗留的老一代技术人员（现在是拾荒者联盟的贵宾，或黑石教会的成员）真正懂。这些技术人员可能是各势力争夺的\"中立资源\"——谁都不能杀，因为杀了他，整个区域没人能修机装。\n\n### 威慑的双向性\n\n- 对潜在袭击者：动我之前想清楚成本。\n- 对潜在盟友：保持距离。一个永远穿着机装的人，也是一个永远不放下戒备的人。\n\n### 代际阶级\n\n诺文斯克区域内，构装体的\"世代\"不仅是技术指标，也是社会身份。\n\n| 世代 | 在诺文斯克的处境 |\n|------|----------------|\n| **初代/二代**（联盟时期遗弃） | \"老居民\"。没有心智校准压着，但 NAR 波动是持续的低烧。几十年学会了和脉冲共存。 |\n| **三代**（觉醒/逃亡/滞留） | \"自由但脆弱\"——同时也是四代的潜在原材料（各国明面政策：四代优先用三代改装）。需提防的不仅是联邦和守望者，还有被抓去\"升级\"的风险。三代没有数字人格核心——死了就是真死。 |\n| **四代**（新来者/渗透者） | 在区域内行动自如，战斗力完整。但有双依赖——数据基站+空白素体。被老居民视为\"在你这里自由得像回家，但我们用了几十年才学会呼吸\"的存在。 |\n\n> ◆ **各国公开政策**：明面上宣称四代构装体优先使用三代改装，而非直接使用活体人类母本——包装为\"人道主义升级\"。实际操作是否严格遵守，各国心照不宣。这使三代在诺文斯克不仅是\"自由但脆弱\"——还是潜在的猎物。\n\n---\n\n## 叙事钩子\n\n1. **觉醒构装体的自由港**：一个构装体叛逃到诺文斯克——TA会发现这里的代际阶级比外面的压迫更复杂\n2. **伦理试验场**：没有心智校准的地方，构装体会建立文明还是军阀？\n3. **数据基站围攻**：契约局和守望者同时盯上一座基站的攻防战\n4. **三代逃亡者**：一个三代被契约局盯上——不是为了杀TA，是为了抓回去\"升级\"\n5. **核心猎手**：一个拾荒者在废墟中找到了一颗高G数核心——里面的人格值多少钱？\n6. **黑石分裂的后果**：原生心智的实验即将成功？复数同构的第一批多副本是否已经在运行？\n7. **走廊贸易**：有人开始在诺文斯克和切尔诺贝利之间运输物资——运的是什么？\n8. **切尔诺贝利的幸存者**：1986年派进去\"清理\"的联盟构装体——三十多年后，它们还活着吗？变成了什么？\n9. **联邦的下一次清扫**：这次会不会派四代？四代愿意去吗？\n10. **母本存活的前夜**：如果有人（黑石？契约局？）在诺文斯克深处实现了上传后母本不死，会发生什么？\n11. **素体猎人的追猎**：契约局的素体运输队被定位——狼群正在逼近\n12. **安全屋被出卖**：拾荒者换了头目，保护费协议作废，安全屋坐标被卖给敌方\n13. **数字化的植物人**：一颗核心在基站阵列里等了多久？里面的人格还能交流吗？TA知道自己被\"存档\"了吗？\n14. **特化机装技师**：最后一个能修军团型的人被卷入了一场不属于他的战斗\n\n---\n\n## 设定状态追踪（v1.1 已敲定 vs. 远期留白）\n\n| 状态 | 项目 | v1.1 结论 / 后续规划 |\n|:---:|------|----------------------|\n| ✅ 已敲定 | 区域总面积与人口 | 约 60×40 km（2,400 km²，含 1,000 km² 森林），人口约 3–5 万，人机比约 1:4 |\n| ✅ 已敲定 | 诺文斯克是否有平民 | 有留守普通人类平民，呈小型“国中之国” |\n| ✅ 已敲定 | 脉冲强度分布图 | 当前为平滑衰减、稳定背景干扰（周期性涨落留作后续 DLC） |\n| ✅ 已敲定 | 便携黑匣子技术参数 | 一对一，手动同步 2–3 小时，可抗中等电磁冲击与剧烈震动 |\n| ✅ 已敲定 | 黑石教会素体制造能力 | 无自主制造四代能力，双教派均卡在缺乏正常四代验证思路 |\n| ✅ 已敲定 | 区域头目与地盘 | 港区（灯塔商人）、海关（纯人类前海关小队）、新市区（车长）、森林（猎犬）、黑市（黑商）、旧市区（无主留白） |\n| ✅ 已敲定 | 走廊中间地带生态 | 少量人口，以游牧/偷渡形式存在 |\n| ✅ 已敲定 | 灰烬军工 D-Ash 部门 | 四代泛用换壳、弱 AI 预留核心接口、兽耳兽尾仿生特征可改装强化 |\n| 🔒 档案加密 | 切尔诺贝利端的状态 | 特殊 DLC 预留 |\n| 📝 待细化 | 黑石双教派核心领袖 | 后续剧情线逐步揭露 |\n| 📝 待细化 | 契约局/守望者具体指挥官 | 已定常规 3–4 人编制与约 2 具备用素体额度，具体人物待补 |\n\n---\n\n## 关键术语速查\n\n| 术语 | 定义 |\n|------|------|\n| **S.O.U.R.C.E.** | 一种元素，稳定剂（神经-机械结构稳定剂）的原料。从远古遗迹中提取。与人类神经系统天然亲和。 |\n| **构装体（Construct）** | 经过义体化改造的人类战士的正式军事称谓，性别中性。 |\n| **构装体+（Construct Plus）** | Tier 2 构装体 + 泰坦级模块化装备的战斗配置。 |\n| **NAR（神经适配率）** | Neural Adaptation Rate。神经系统与机械载体的适配程度。过低→人格崩坏。 |\n| **心智校准** | 欧斯特拉联盟开发的意识干预技术。可微调 NAR。副作用：人格漂移、意识碎裂。 |\n| **NSCZ** | 诺文斯克特别管制区（Norvinsk Special Controlled Zone）。 |\n| **齿轮工厂** | 诺文斯克的三代构装体+核心部件生产基地。1994年事故的零点。 |\n| **数字人格核心** | 四代构装体的\"灵魂\"——对活体母本进行意识上传产生的唯一数字副本。母本在上传过程中死亡。 |\n| **G数（装载代数）** | 四代人格核心被装载到新素体的次数。G1=首次装载。高G=多次阵亡与重生。 |\n| **单一核心限制** | 同一时间只能存在一个激活的人格核心副本——多副本曾导致认知失调和暴走。 |\n| **泛用型素体** | 标准人形四代素体，通用作战能力，外观接近人类。 |\n| **特化素体** | 对应泰坦六型的专用素体——军团、离子、浪人、北极星、烈焰、强力。武装平台肉眼可见。 |\n| **数据基站** | 四代核心的物理装载点。分固定（+天基链路）、移动（+存储阵列）、黑匣子（手动）三级。 |\n| **黑匣子** | 最基础的便携核心备份设备——纯手动同步与导入。 |\n| **安全屋** | 潜入小队建立的隐蔽据点，同时充当素体仓库、基站维护点、情报中转站。 |\n| **灰烬军工（Ash Forge）** | 本世界观 PMC 原型组织，早期通过诺文斯克黑市获取廉价联盟构装体骨架崛起。 |\n| **D-Ash（Domestic Ash Forge）** | 灰烬军工民生定制子部门，主打四代泛用换壳 + 弱 AI + 保留数字人格导入接口的定制构装体（含可改装兽耳/兽尾等仿生特征）。 |\n\n---\n\n*文档版本：v1.1 无损完整版 · 2026年12月22日（基于 v1.0 完整保留并合入新确认设定）*\n\n---\n\n## 关联词条\n\n- [数据基站与便携黑匣子](data-stations-blackbox.md)\n- [素体黑市与走私](black-market-safehouses.md)\n- [灰烬军工 D-Ash 民生定制部](../factions/d-ash.md)", "infobox": null, "factionIntel": null}, {"path": "mechanics/black-market-safehouses.md", "cat": "mechanics", "code": "MEC-04", "title": "素体黑市、定价金字塔与走私", "status": "正史基线", "mapHref": "../?poi=C1", "mapLabel": "定位旧厂房黑商（C1）", "md": "## 定价金字塔\n\n```\n                    ┌─────────────┐\n                    │  特化素体    │  ← 天价。无法在区域内制造。\n                    │ (六型任一种) │     辅助计算核心是专有技术。\n                    └──────┬──────┘\n                           │\n                    ┌──────┴──────┐\n                    │  泛用型素体  │  ← 高价。但相比特化型\"可承受\"。\n                    └──────┬──────┘\n                           │\n                    ┌──────┴──────┐\n                    │  素体残骸    │  ← 中价。可修复但需要技术。\n                    │ (可修复部件) │\n                    └──────┬──────┘\n                           │\n                    ┌──────┴──────┘\n                    │  素体废料    │  ← 低价。拆零件用。\n                    │ (不可修复)   │\n                    └─────────────┘\n```\n\n## 走私链路\n\n- **来源**：外面世界各国军工生产线流入黑市——腐败官员流出的\"次品\"、PMC灰色采购库存、生产线上被标记为报废的可用件、运输途中截获的货\n- **通道**：\n  - 贿赂联邦检查站军官（守望者最尴尬的环节——自己的同事可能在收钱放行）\n  - 走走廊中的秘密小道（拾荒者头目掌握路径知识）\n  - 利用联邦与诺文斯克之间的灰色协议窗口期\n- **到达后**：由控制该通道的拾荒者头目接手分销。契约局和守望者都需要从黑市购买——或者直接从源头截获对方的货。\n\n## 为什么特化素体\"绝对稀缺\"\n\n1. **辅助计算核心不可复制。** 泛用型的战斗能力靠数字人格核心自带的通用战术处理。特化型的辅助计算核心是专用硬件+固件——弹道解算、能量管理、热力学模型——在诺文斯克内部无法制造。\n2. **外面产量本身就低。** 各国四代部队中特化型是少数，流入黑市的比例更小。\n3. **抢手。** 一具军团型特化素体可能比二十具泛用型素体更值钱——拥有它的小队获得了不对称火力优势。\n\n## 衍生角色\n\n- **素体鉴定师**：能在废墟中快速识别一具素体残骸属于哪一型、是否可修复、修复后能恢复多少性能。稀缺技能，拾荒者头目的重要幕僚。\n- **素体猎人**：专门追踪和抢夺素体运输队。契约局的补给队是主要猎物。可能是拾荒者联盟的机动派系，也可能是独立行动的觉醒构装体。\n- **核心猎手**：搜寻阵亡四代的数字人格核心——囤积、贩卖、要挟。\n\n---\n\n## 关联词条\n\n- [区域控制与商人图谱](../factions/traders-and-scavs.md)\n- [契约局与守望者](../factions/usec-and-bear.md)", "infobox": null, "factionIntel": null}, {"path": "mechanics/daily-life-economy.md", "cat": "mechanics", "code": "MEC-05", "title": "全系进食、模拟感官与特区经济", "status": "正史基线", "mapHref": "../?poi=H1", "mapLabel": "定位时代广场停火区（H1）", "md": "## 构装体全系能源补给与模拟感官规则\n\n- **全系进食补能**：**全系构装体（泛用型及全部特化型）皆可通过进食转化能量**，只是专供能源补给的效率远高于进食（离子型因高耗能在断供时会表现出极端的“暴食”特征）。\n- **模拟感官锁定**：痛觉、味觉、温度等模拟感官在四代素体上**默认锁定开启**。若要强行关闭，必须通过**骇入**，或同时具备**“更高级的协议码 + 构装体本人同意”**。\n\n---\n\n## 时代广场停火协议与特区通货\n\n- **停火区维序底线**：**时代广场停火区**由各方的共同协议维系——它是特区内为数不多**在坚持人道主义的同时，又有能力为构装体提供补给**的中立节点，各方均不愿破坏这处刚性后勤缓冲。\n- **特区硬通货**：日常交易仍使用**旧货币（卢布、美元并行）**，但内部物价体系与外界完全不相通；同时广泛存在**以物易物**。\n\n---\n\n## 关联词条\n\n- [离子型（Ion）](../constructs/ion.md)\n- [时代广场停火区](../locations/era-square.md)", "infobox": null, "factionIntel": null}, {"path": "mechanics/street-culture.md", "cat": "mechanics", "code": "MEC-06", "title": "诺文斯克街头：特化型日常与代际阶级", "status": "正史基线", "mapHref": null, "mapLabel": null, "md": "## 永远穿着机装\n\n在诺文斯克，大部分四代特化型构装体**不会脱下自己的机装**。脱下机装 = 解除武装——在一个信任赤字为负的地方，这是致命的。不管面对人类还是其他构装体，特化四代都会试图展示自己的武装能力。\n\n**唯一脱下机装的情况**：切换到泛用型素体（因为特化素体被打没了），或者素体严重受损被迫脱装维修。\n\n## 街头辨识度\n\n| 你在街头看到 | 你立刻知道 |\n|-------------|----------|\n| 一个看起来像普通人的构装体 | 可能是泛用型四代，也可能是三代——无法目视区分 |\n| 一个背着军团型重火力平台的人形 | 四代特化·军团型。别站在他枪口前面。 |\n| 一个带着高频武器接口、姿态紧凑的人形 | 四代特化·浪人型。别靠太近。 |\n| 一个肩部有热力投射模块的人形 | 四代特化·烈焰型。别进他刚出来的那栋楼。 |\n\n**情报推论**：特化型敌人根本藏不住。情报收集不是\"找出敌人藏在哪里\"，而是\"在街头认出对方据点周围的型号分布变化\"——昨天多了两个浪人型，说明契约局可能要对这个街区有动作。\n\n## 机装维护生态\n\n如果大部分特化型永远不脱机装，机装的**持续维护**就是刚需——辅助计算核心、武装平台接口、热力/能量管理模块需要在穿戴状态下检测、校准和紧急维修。能修特化机装的技术人员比素体鉴定师更稀缺——可能只有齿轮工厂遗留的老一代技术人员（现在是拾荒者联盟的贵宾，或黑石教会的成员）真正懂。这些技术人员可能是各势力争夺的\"中立资源\"——谁都不能杀，因为杀了他，整个区域没人能修机装。\n\n## 威慑的双向性\n\n- 对潜在袭击者：动我之前想清楚成本。\n- 对潜在盟友：保持距离。一个永远穿着机装的人，也是一个永远不放下戒备的人。\n\n## 代际阶级\n\n诺文斯克区域内，构装体的\"世代\"不仅是技术指标，也是社会身份。\n\n| 世代 | 在诺文斯克的处境 |\n|------|----------------|\n| **初代/二代**（联盟时期遗弃） | \"老居民\"。没有心智校准压着，但 NAR 波动是持续的低烧。几十年学会了和脉冲共存。 |\n| **三代**（觉醒/逃亡/滞留） | \"自由但脆弱\"——同时也是四代的潜在原材料（各国明面政策：四代优先用三代改装）。需提防的不仅是联邦和守望者，还有被抓去\"升级\"的风险。三代没有数字人格核心——死了就是真死。 |\n| **四代**（新来者/渗透者） | 在区域内行动自如，战斗力完整。但有双依赖——数据基站+空白素体。被老居民视为\"在你这里自由得像回家，但我们用了几十年才学会呼吸\"的存在。 |\n\n> ◆ **各国公开政策**：明面上宣称四代构装体优先使用三代改装，而非直接使用活体人类母本——包装为\"人道主义升级\"。实际操作是否严格遵守，各国心照不宣。这使三代在诺文斯克不仅是\"自由但脆弱\"——还是潜在的猎物。\n\n---\n\n## 关联词条\n\n- [泛用与特化兼容规则](../constructs/generations-and-compat.md)\n- [灰烬军工 D-Ash 民生定制部](../factions/d-ash.md)", "infobox": null, "factionIntel": null}, {"path": "glossary/index.md", "cat": "glossary", "code": "GLS-00", "title": "关键术语速查总表", "status": "正史基线", "mapHref": null, "mapLabel": null, "md": "## 特区与世界观核心术语\n\n| 术语 | 定义 |\n|------|------|\n| **S.O.U.R.C.E.** | 一种元素，稳定剂（神经-机械结构稳定剂）的原料。从远古遗迹中提取。与人类神经系统天然亲和。 |\n| **构装体（Construct）** | 经过义体化改造的人类战士的正式军事称谓，性别中性。 |\n| **构装体+（Construct Plus）** | Tier 2 构装体 + 泰坦级模块化装备的战斗配置。 |\n| **NAR（神经适配率）** | Neural Adaptation Rate。神经系统与机械载体的适配程度。过低→人格崩坏。 |\n| **心智校准** | 欧斯特拉联盟开发的意识干预技术。可微调 NAR。副作用：人格漂移、意识碎裂。 |\n| **NSCZ** | 诺文斯克特别管制区（Norvinsk Special Controlled Zone）。 |\n| **齿轮工厂** | 诺文斯克的三代构装体+核心部件生产基地。1994年事故的零点。 |\n| **数字人格核心** | 四代构装体的\"灵魂\"——对活体母本进行意识上传产生的唯一数字副本。母本在上传过程中死亡。 |\n| **G数（装载代数）** | 四代人格核心被装载到新素体的次数。G1=首次装载。高G=多次阵亡与重生。 |\n| **单一核心限制** | 同一时间只能存在一个激活的人格核心副本——多副本曾导致认知失调和暴走。 |\n| **泛用型素体** | 标准人形四代素体，通用作战能力，外观接近人类。 |\n| **特化素体** | 对应泰坦六型的专用素体——军团、离子、浪人、北极星、烈焰、强力。武装平台肉眼可见。 |\n| **数据基站** | 四代核心的物理装载点。分固定（+天基链路）、移动（+存储阵列）、黑匣子（手动）三级。 |\n| **黑匣子** | 最基础的便携核心备份设备——纯手动同步与导入。 |\n| **安全屋** | 潜入小队建立的隐蔽据点，同时充当素体仓库、基站维护点、情报中转站。 |\n| **灰烬军工（Ash Forge）** | 本世界观 PMC 原型组织，早期通过诺文斯克黑市获取廉价联盟构装体骨架崛起。 |\n| **D-Ash（Domestic Ash Forge）** | 灰烬军工民生定制子部门，主打四代泛用换壳 + 弱 AI + 保留数字人格导入接口的定制构装体（含可改装兽耳/兽尾等仿生特征）。 |\n\n---\n\n## 特化机装核心术语\n\n| 术语 | 定义 |\n|------|------|\n| **机装** | 特化型构装体的穿戴/外挂式作战装备。肉眼可见。 |\n| **辅助计算核心** | 特化型机装搭载的专用处理器，负责该型特有的运算任务。不可跨型使用。 |\n| **矢量推进器** | 构装体机动增强系统。分I型（浪人专用）、II型（北极星专用）、III型（通用）。 |\n| **动力剑** | 浪人型主武器。MK谱系：I（原型）、III、V、VII、X。 |\n| **剑核心** | 浪人型终极核心——动力剑过载，斩切力场最大化。 |\n| **飞行核心** | 北极星型终极核心——升空+Fox-3全弹追踪齐射。 |\n| **镭射核心** | 离子型终极核心——持续性高能粒子束直线切割。 |\n| **焰核** | 烈焰型终极核心——前方扇形区域铝热剂全量倾泻。 |\n| **智慧核心** | 军团型终极核心——系统超频，视野内目标全扫描标记，辅助射击。 |\n| **弹群核心** | 强力型终极核心——巡飞弹全弹清空+视野焦点/声呐定位引导。 |\n| **涡盾** | 离子型能量力场——吸收远程弹药动能并返还。抓不住近战斩击。 |\n| **铝热剂** | 烈焰型核心弹药——铝粉+氧化铁，高温持续燃烧。材料易得，可自制。 |\n| **声呐信标** | 强力型信息装备——投射后扫描周围目标，为巡飞弹提供引导。 |\n| **劣化机体** | 黑石教会独有——意识碎裂的实验失败品，被用作消耗性武器。 |\n| **先锋级** | 传说中的第五代构装体——能兼容全部六型特化核心和机装。纯传说。 |\n| **帝王级** | 传闻中的第四代半实验型——3类9种子核心自由组合。只存在于线索中。 |\n\n---\n\n## 关联词条\n\n- [世界观总览](../overview/world-intro.md)\n- [四代素体与兼容规则](../constructs/generations-and-compat.md)", "infobox": null, "factionIntel": null}], "logos": {"COB": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 120 120\" width=\"120\" height=\"120\" aria-label=\"C.O.B. Contract Operations Bureau\">\n  <defs>\n    <linearGradient id=\"cobGrad\" x1=\"0\" y1=\"0\" x2=\"1\" y2=\"1\">\n      <stop offset=\"0%\" stop-color=\"#6cc0e0\"/>\n      <stop offset=\"100%\" stop-color=\"#2c6985\"/>\n    </linearGradient>\n  </defs>\n  <polygon points=\"60,6 106,24 100,78 60,114 20,78 14,24\" fill=\"#0d171c\" stroke=\"url(#cobGrad)\" stroke-width=\"3.5\"/>\n  <polygon points=\"60,14 98,29 93,74 60,104 27,74 22,29\" fill=\"none\" stroke=\"rgba(108,192,224,0.32)\" stroke-width=\"1.2\"/>\n  <path d=\"M36,44 L60,30 L84,44 L84,56 L60,42 L36,56 Z\" fill=\"url(#cobGrad)\"/>\n  <path d=\"M40,63 L60,51 L80,63 L80,72 L60,60 L40,72 Z\" fill=\"rgba(108,192,224,0.72)\"/>\n  <circle cx=\"60\" cy=\"82\" r=\"7.5\" fill=\"none\" stroke=\"#d87a34\" stroke-width=\"2.4\"/>\n  <line x1=\"60\" y1=\"70\" x2=\"60\" y2=\"94\" stroke=\"#d87a34\" stroke-width=\"1.8\"/>\n  <line x1=\"48\" y1=\"82\" x2=\"72\" y2=\"82\" stroke=\"#d87a34\" stroke-width=\"1.8\"/>\n</svg>", "WARD": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 120 120\" width=\"120\" height=\"120\" aria-label=\"W.A.R.D. Watch and Recovery Directorate\">\n  <defs>\n    <linearGradient id=\"wardGrad\" x1=\"0\" y1=\"0\" x2=\"1\" y2=\"1\">\n      <stop offset=\"0%\" stop-color=\"#e36459\"/>\n      <stop offset=\"100%\" stop-color=\"#8a2720\"/>\n    </linearGradient>\n  </defs>\n  <polygon points=\"60,6 108,33 108,87 60,114 12,87 12,33\" fill=\"#181010\" stroke=\"url(#wardGrad)\" stroke-width=\"3.5\"/>\n  <polygon points=\"60,15 100,38 100,82 60,105 20,82 20,38\" fill=\"none\" stroke=\"rgba(227,100,89,0.34)\" stroke-width=\"1.2\"/>\n  <path d=\"M26,56 Q60,28 94,56 Q60,84 26,56 Z\" fill=\"none\" stroke=\"url(#wardGrad)\" stroke-width=\"3\"/>\n  <polygon points=\"60,41 64,52 76,52 66,59 70,70 60,63 50,70 54,59 44,52 56,52\" fill=\"#e36459\"/>\n  <circle cx=\"60\" cy=\"56\" r=\"4\" fill=\"#181010\"/>\n  <line x1=\"30\" y1=\"84\" x2=\"90\" y2=\"84\" stroke=\"rgba(217,182,78,0.72)\" stroke-width=\"2\"/>\n  <polygon points=\"46,92 60,100 74,92 60,96\" fill=\"rgba(217,182,78,0.85)\"/>\n</svg>"}, "debugMd": ""};
+const STORAGE_KEY = 'nscz_faction_clearance';
+
+const navList = document.getElementById('navList');
+const searchInput = document.getElementById('searchInput');
+const mainPane = document.getElementById('mainPane');
+const sidebar = document.getElementById('sidebar');
+const authModal = document.getElementById('authModal');
+const secretAuthBtn = document.getElementById('secretAuthBtn');
+const factionPill = document.getElementById('factionPill');
+
+document.getElementById('modalLogoCob').innerHTML = WIKI_DATA.logos.COB;
+document.getElementById('modalLogoWard').innerHTML = WIKI_DATA.logos.WARD;
+
+let currentView = 'home'; // 'home' or page path
+let badgeClicks = 0, badgeTimer = 0;
+
+function getClearance() {
+  try {
+    const v = localStorage.getItem(STORAGE_KEY);
+    return (v === 'COB' || v === 'WARD') ? v : 'GUEST';
+  } catch (_) { return 'GUEST'; }
+}
+function setClearance(val) {
+  try { localStorage.setItem(STORAGE_KEY, val); } catch (_) {}
+  syncClearanceUI();
+  if (currentView === 'home') renderHome();
+  else if (currentView === 'debug') renderDebug();
+  else openPage(currentView, false);
+}
+function syncClearanceUI() {
+  const c = getClearance();
+  secretAuthBtn.textContent = `SYS.AUTH: [${c}]`;
+  document.getElementById('optCob').classList.toggle('sel', c === 'COB');
+  document.getElementById('optWard').classList.toggle('sel', c === 'WARD');
+  factionPill.className = 'faction-pill';
+  if (c === 'COB') {
+    factionPill.classList.add('cob');
+    factionPill.innerHTML = WIKI_DATA.logos.COB + '<span>C.O.B. 已认证</span>';
+  } else if (c === 'WARD') {
+    factionPill.classList.add('ward');
+    factionPill.innerHTML = WIKI_DATA.logos.WARD + '<span>W.A.R.D. 已认证</span>';
+  }
+}
+
+document.getElementById('btnMenu').addEventListener('click', () => sidebar.classList.toggle('open'));
+let homeClicks = 0, homeClickTimer = 0;
+document.getElementById('btnHome').addEventListener('click', () => {
+  homeClicks++;
+  clearTimeout(homeClickTimer);
+  homeClickTimer = setTimeout(() => { homeClicks = 0; }, 650);
+  sidebar.classList.remove('open');
+  if (homeClicks >= 5) {
+    homeClicks = 0;
+    renderDebug();
+  } else {
+    renderHome(true);
+  }
+});
+document.getElementById('btnHomeTitle').addEventListener('click', () => renderHome(true));
+secretAuthBtn.addEventListener('click', () => authModal.classList.add('open'));
+factionPill.addEventListener('click', () => authModal.classList.add('open'));
+document.getElementById('closeModal').addEventListener('click', () => authModal.classList.remove('open'));
+authModal.addEventListener('click', (e) => { if (e.target === authModal) authModal.classList.remove('open'); });
+document.getElementById('secretBadge').addEventListener('click', () => {
+  badgeClicks++;
+  clearTimeout(badgeTimer);
+  badgeTimer = setTimeout(() => { badgeClicks = 0; }, 900);
+  if (badgeClicks >= 3) { badgeClicks = 0; authModal.classList.add('open'); }
+});
+document.getElementById('optCob').addEventListener('click', () => { setClearance('COB'); authModal.classList.remove('open'); });
+document.getElementById('optWard').addEventListener('click', () => { setClearance('WARD'); authModal.classList.remove('open'); });
+document.getElementById('optGuest').addEventListener('click', () => { setClearance('GUEST'); authModal.classList.remove('open'); });
+
+function esc(s) {
+  return String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;');
+}
+function inlineMd(s) {
+  s = esc(s);
+  s = s.replace(/`([^`]+)`/g, '<code>$1</code>');
+  s = s.replace(/\*\*([^*]+)\*\*/g, '<strong>$1</strong>');
+  s = s.replace(/\*([^*]+)\*/g, '<em>$1</em>');
+  s = s.replace(/\[([^\]]+)\]\(([^)]+)\)/g, '<a href="$2" data-href="$2">$1</a>');
+  return s;
+}
+function renderMarkdown(md) {
+  const lines = md.replace(/\r\n/g, '\n').split('\n');
+  let html = '', inCode = false, codeBuf = [], inList = null, inQuote = false, quoteBuf = [], inTable = false, tableRows = [];
+  const flushList = () => { if (inList) { html += `</${inList}>`; inList = null; } };
+  const flushQuote = () => {
+    if (inQuote) { html += `<blockquote>${quoteBuf.map(l => `<p>${inlineMd(l)}</p>`).join('')}</blockquote>`; inQuote = false; quoteBuf = []; }
+  };
+  const flushTable = () => {
+    if (!inTable) return;
+    const rows = tableRows.filter(r => !/^\s*\|?[\s:\-\|]+\|?\s*$/.test(r));
+    if (rows.length) {
+      html += '<div class="tbl-wrap"><table>';
+      rows.forEach((r, idx) => {
+        const cells = r.trim().replace(/^\|/, '').replace(/\|$/, '').split('|').map(c => c.trim());
+        const tag = idx === 0 ? 'th' : 'td';
+        html += (idx === 0 ? '<thead><tr>' : (idx === 1 ? '<tbody><tr>' : '<tr>'))
+          + cells.map(c => `<${tag}>${inlineMd(c)}</${tag}>`).join('')
+          + '</tr>' + (idx === 0 ? '</thead>' : '');
+      });
+      if (rows.length > 1) html += '</tbody>';
+      html += '</table></div>';
+    }
+    inTable = false; tableRows = [];
+  };
+  for (let i = 0; i < lines.length; i++) {
+    const raw = lines[i], t = raw.trim();
+    if (t.startsWith('```')) {
+      flushList(); flushQuote(); flushTable();
+      if (inCode) { html += `<pre><code>${esc(codeBuf.join('\n'))}</code></pre>`; inCode = false; codeBuf = []; }
+      else inCode = true;
+      continue;
+    }
+    if (inCode) { codeBuf.push(raw); continue; }
+    if (t.startsWith('|') && t.includes('|', 1)) { flushList(); flushQuote(); inTable = true; tableRows.push(raw); continue; }
+    else flushTable();
+    if (t.startsWith('>')) { flushList(); inQuote = true; quoteBuf.push(t.replace(/^>\s?/, '')); continue; }
+    else flushQuote();
+    if (/^---+$/.test(t)) { flushList(); html += '<hr>'; continue; }
+    if (t === '') { flushList(); continue; }
+    const hm = raw.match(/^(#{1,4})\s+(.*)$/);
+    if (hm) { flushList(); html += `<h${hm[1].length}>${inlineMd(hm[2])}</h${hm[1].length}>`; continue; }
+    const ulm = t.match(/^[-*]\s+(.*)$/);
+    if (ulm) { if (inList !== 'ul') { flushList(); html += '<ul>'; inList = 'ul'; } html += `<li>${inlineMd(ulm[1])}</li>`; continue; }
+    const olm = t.match(/^\d+\.\s+(.*)$/);
+    if (olm) { if (inList !== 'ol') { flushList(); html += '<ol>'; inList = 'ol'; } html += `<li>${inlineMd(olm[1])}</li>`; continue; }
+    flushList();
+    html += `<p>${inlineMd(t)}</p>`;
+  }
+  flushList(); flushQuote(); flushTable();
+  if (inCode) html += `<pre><code>${esc(codeBuf.join('\n'))}</code></pre>`;
+  return html;
+}
+
+function resolveRel(basePath, href) {
+  if (href.startsWith('http://') || href.startsWith('https://')) return { external: true, url: href };
+  if (href.startsWith('../?poi=') || href.startsWith('../../?poi=') || href === '../' || href === '../../') {
+    return { map: true, url: href.replace(/^\.\.\/\.\.\//, '../') };
+  }
+  const baseDir = basePath.split('/').slice(0, -1);
+  for (const p of href.split('/')) {
+    if (p === '.' || p === '') continue;
+    if (p === '..') baseDir.pop();
+    else baseDir.push(p);
+  }
+  return { wiki: true, path: baseDir.join('/') };
+}
+
+function renderNav(filter = '') {
+  const q = filter.trim().toLowerCase();
+  let html = '';
+  for (const cat of WIKI_DATA.categories) {
+    const items = WIKI_DATA.pages.filter(p => p.cat === cat.id && (!q || p.title.toLowerCase().includes(q) || p.code.toLowerCase().includes(q)));
+    if (!items.length) continue;
+    html += `<div class="cat-title">${esc(cat.name)}</div>`;
+    for (const p of items) {
+      const act = (p.path === currentView) ? ' active' : '';
+      html += `<button class="nav-item${act}" data-path="${esc(p.path)}" type="button"><span class="nav-code">${esc(p.code)}</span><span>${esc(p.title)}</span></button>`;
+    }
+  }
+  navList.innerHTML = html || '<p style="padding:12px;font-size:12px;color:var(--muted);">未找到匹配词条</p>';
+  navList.querySelectorAll('.nav-item').forEach(btn => {
+    btn.addEventListener('click', () => { openPage(btn.dataset.path, true); sidebar.classList.remove('open'); });
+  });
+}
+
+function renderHome(pushHash) {
+  currentView = 'home';
+  if (pushHash) history.replaceState(null, '', '#');
+  const catDescs = {
+    overview: '1994 年事变起源、两次平叛记录与 2024 年外部宏观格局。',
+    locations: '2,400 km² 特区全貌、停火区、核心据点与加密走廊档案。',
+    factions: 'C.O.B.、W.A.R.D.、黑石双教派、D-Ash 民生部与区域商人。',
+    constructs: '四代泛用/特化双轨、三型推进器、六型机装与劣化/传说机体。',
+    mechanics: 'S.O.U.R.C.E. 脉冲、三级基站与黑匣子、素体黑市与日常维生。',
+    glossary: '全站核心军事、技术与特区术语速查对照表。'
+  };
+  const featured = [
+    ['constructs/ronin.md', 'TIT-01 · 废墟王者', '浪人型（Ronin）', 'I 型推进器 + 动力剑 MK 谱系 + 实验相位技术'],
+    ['locations/era-square.md', 'H1 / H2 · 中立聚居点', '时代广场停火区', '车长主导秩序、叶莲娜诊所与机师地下靶场'],
+    ['factions/d-ash.md', 'FAC-03 · 定制壳体', '灰烬军工 D-Ash', '四代泛用换壳、保留核心接口与可改装仿生外饰'],
+    ['factions/usec-and-bear.md', 'FAC-01 · 双雄对峙', 'C.O.B. 与 W.A.R.D.', '西区发电站 vs 克里米亚装甲列车的后勤绞杀战']
+  ];
+  const catCards = WIKI_DATA.categories.map(c => {
+    const first = WIKI_DATA.pages.find(p => p.cat === c.id);
+    const cnt = WIKI_DATA.pages.filter(p => p.cat === c.id).length;
+    return `<div class="cat-card" data-open="${esc(first.path)}">
+      <div class="cat-card-top"><h3>${esc(c.name)}</h3><span class="cat-count">${cnt} 词条</span></div>
+      <p>${esc(catDescs[c.id] || '')}</p>
+    </div>`;
+  }).join('');
+
+  const featCards = featured.map(([path, k, t, d]) =>
+    `<div class="feat-card" data-open="${esc(path)}"><div class="feat-code">${esc(k)}</div><div class="feat-title">${esc(t)}</div><div class="feat-desc">${esc(d)}</div></div>`
+  ).join('');
+
+  mainPane.innerHTML = `<div class="portal">
+    <div class="hero-banner">
+      <div>
+        <div class="hero-kicker">С.О.У.Р.С.Е. // NORVINSK SPECIAL CONTROLLED ZONE</div>
+        <h2>诺文斯克特别管制区 · 战术资料库</h2>
+        <p>欢迎接入《构装前线》公开世界观终端。这里收录了特区地理、构装体机装规格、脉冲物理规则与各大势力档案——面向读者与同人创作者开放查阅。</p>
+      </div>
+      <div class="hero-logos">
+        <div class="emblem-card" data-open="factions/usec-and-bear.md" title="查看契约局档案">${WIKI_DATA.logos.COB}<span>契约局 · C.O.B.</span></div>
+        <div class="emblem-card" data-open="factions/usec-and-bear.md" title="查看守望者档案">${WIKI_DATA.logos.WARD}<span>守望者 · W.A.R.D.</span></div>
+      </div>
+    </div>
+
+    <div class="stats-strip">
+      <div class="stat-box"><div class="stat-val">2,400 km²</div><div class="stat-lbl">诺文斯克特区总面积</div></div>
+      <div class="stat-box"><div class="stat-val">3–5 万人</div><div class="stat-lbl">常驻与流动人口（人机比 4:1）</div></div>
+      <div class="stat-box"><div class="stat-val">10 型机体</div><div class="stat-lbl">6 特化 + 2 劣化 + 2 传说</div></div>
+      <div class="stat-box"><div class="stat-val">35 篇词条</div><div class="stat-lbl">CC BY-NC-SA 4.0 开源档案</div></div>
+    </div>
+
+    <div class="sec-hd">核心分类 // DATABASE SECTORS</div>
+    <div class="cat-grid">${catCards}</div>
+
+    <div class="sec-hd">热门词条 // FEATURED DOSSIERS</div>
+    <div class="feat-grid">${featCards}</div>
+  </div>`;
+
+  mainPane.querySelectorAll('[data-open]').forEach(el => {
+    el.addEventListener('click', () => openPage(el.dataset.open, true));
+  });
+  renderNav(searchInput.value);
+  mainPane.scrollTop = 0;
+}
+
+function buildInfoboxHTML(page) {
+  const ib = page.infobox;
+  if (!ib) return '';
+  let emblemHtml = '';
+  if (ib.emblem === 'COB') emblemHtml = `<div class="ib-emblem">${WIKI_DATA.logos.COB}</div>`;
+  else if (ib.emblem === 'WARD') emblemHtml = `<div class="ib-emblem">${WIKI_DATA.logos.WARD}</div>`;
+  else if (ib.emblem === 'BOTH') emblemHtml = `<div class="ib-emblem">${WIKI_DATA.logos.COB}${WIKI_DATA.logos.WARD}</div>`;
+
+  const rowsHtml = (ib.rows || []).map(([k, v]) => `<div class="ib-row"><div class="ib-k">${esc(k)}</div><div class="ib-v">${esc(v)}</div></div>`).join('');
+  const metersHtml = (ib.meters && ib.meters.length)
+    ? `<div class="ib-meters">${ib.meters.map(([lbl, pct, col]) => `
+        <div class="m-item">
+          <div class="m-top"><span>${esc(lbl)}</span><span>${pct}%</span></div>
+          <div class="m-track"><div class="m-fill" style="width:${pct}%;background:${col}"></div></div>
+        </div>`).join('')}</div>`
+    : '';
+  const mapBtn = page.mapHref ? `<div class="ib-actions"><a class="btn btn-primary" href="${esc(page.mapHref)}">${esc(page.mapLabel)}</a></div>` : '';
+  return `<aside class="infobox">
+    <div class="ib-head"><span class="ib-tag">${esc(ib.tag)}</span><span class="ib-code">${esc(page.code)}</span></div>
+    ${emblemHtml}
+    <div class="ib-rows">${rowsHtml}</div>
+    ${metersHtml}
+    ${mapBtn}
+  </aside>`;
+}
+
+function buildIntelHTML(page) {
+  if (!page.factionIntel) return '';
+  const c = getClearance();
+  if (c === 'COB' && page.factionIntel.COB) {
+    return `<div class="intel-box cob">${WIKI_DATA.logos.COB}<div><div class="intel-title">C.O.B. 加密情报 // 已通过本地密钥解密</div><div class="intel-text">${esc(page.factionIntel.COB)}</div></div></div>`;
+  }
+  if (c === 'WARD' && page.factionIntel.WARD) {
+    return `<div class="intel-box ward">${WIKI_DATA.logos.WARD}<div><div class="intel-title">W.A.R.D. 静默档案 // 已通过军用频段解密</div><div class="intel-text">${esc(page.factionIntel.WARD)}</div></div></div>`;
+  }
+  return `<div class="intel-box locked"><span>[ 检测到本词条附带加密阵营频段数据 · 当前权限: GUEST ]</span><span style="opacity:0.6;">ENCRYPTED</span></div>`;
+}
+
+function renderDebug() {
+  currentView = 'debug';
+  const c = getClearance();
+  mainPane.innerHTML = `<div class="article-shell no-box">
+    <article>
+      <div class="crumb"><span style="color:#d4574e;">DEV // AUTHOR DEBUG CONSOLE</span><span>INTERNAL ONLY</span></div>
+      <h1 class="art-title">创作者内部调试台（Debug）</h1>
+      <div class="art-chips">
+        <span class="chip hi">HIDDEN ROUTE</span>
+        <span class="chip">CURRENT AUTH: ${esc(c)}</span>
+        <span class="chip">TOTAL ENTRIES: ${WIKI_DATA.pages.length}</span>
+      </div>
+      <div class="intel-box locked" style="border-color:rgba(216,122,52,0.5);color:#e6dfd5;">
+        <span>此页面仅在快速连续点击 5 次「百科首页」后显现，不出现在目录与搜索结果中。</span>
+        <button class="btn" id="dbgOpenAuth" type="button">打开阵营认证终端</button>
+      </div>
+      <div class="md-body">${renderMarkdown(WIKI_DATA.debugMd || '暂无内部调试数据。')}</div>
+    </article>
+  </div>`;
+  const dbgAuth = document.getElementById('dbgOpenAuth');
+  if (dbgAuth) dbgAuth.addEventListener('click', () => authModal.classList.add('open'));
+  renderNav(searchInput.value);
+  mainPane.scrollTop = 0;
+}
+
+function openPage(path, pushHash) {
+  const page = WIKI_DATA.pages.find(p => p.path === path);
+  if (!page) { renderHome(pushHash); return; }
+  currentView = page.path;
+  if (pushHash) history.replaceState(null, '', '#' + page.path);
+  const catName = (WIKI_DATA.categories.find(c => c.id === page.cat) || {}).name || '';
+  const ibHtml = buildInfoboxHTML(page);
+  const intelHtml = buildIntelHTML(page);
+
+  mainPane.innerHTML = `<div class="article-shell${ibHtml ? '' : ' no-box'}">
+    <article>
+      <div class="crumb"><span>${esc(catName)} / ${esc(page.code)}</span><span>${esc(page.status)}</span></div>
+      <h1 class="art-title">${esc(page.title)}</h1>
+      <div class="art-chips">
+        <span class="chip hi">${esc(page.code)}</span>
+        <span class="chip">${esc(catName)}</span>
+        <span class="chip">${esc(page.status)}</span>
+      </div>
+      ${intelHtml}
+      <div class="md-body">${renderMarkdown(page.md)}</div>
+      <div class="license-bar">
+        <span>SRC: wiki/${esc(page.path)}</span>
+        <span>CONTENT: CC BY-NC-SA 4.0 ｜ CODE: MIT</span>
+      </div>
+    </article>
+    ${ibHtml}
+  </div>`;
+
+  mainPane.querySelectorAll('.md-body a[data-href]').forEach(a => {
+    const r = resolveRel(page.path, a.getAttribute('data-href'));
+    if (r.external) { a.target = '_blank'; a.rel = 'noopener'; return; }
+    if (r.map) { a.href = r.url; return; }
+    if (r.wiki) {
+      a.addEventListener('click', (e) => {
+        if (WIKI_DATA.pages.some(p => p.path === r.path)) { e.preventDefault(); openPage(r.path, true); }
+      });
+    }
+  });
+  renderNav(searchInput.value);
+  mainPane.scrollTop = 0;
+}
+
+searchInput.addEventListener('input', () => renderNav(searchInput.value));
+window.addEventListener('hashchange', () => {
+  const h = location.hash.replace(/^#/, '');
+  if (h && WIKI_DATA.pages.some(p => p.path === h)) openPage(h, false);
+  else renderHome(false);
+});
+
+syncClearanceUI();
+const initHash = location.hash.replace(/^#/, '');
+if (initHash && WIKI_DATA.pages.some(p => p.path === initHash)) openPage(initHash, false);
+else renderHome(false);
+</script>
+</body>
+</html>

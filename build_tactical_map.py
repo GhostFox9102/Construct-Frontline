@@ -42,6 +42,13 @@ MAP_BUNDLE = {
 }
 
 HTML_TEMPLATE = r'''<!DOCTYPE html>
+<!--
+  Construct Frontline (构装前线) — Norvinsk Special Controlled Zone (v0.1.6)
+  Site: https://constructfrontline.ghostfoxdev.top/
+  Dual-Track Open-Source License:
+    - Source Code & Scripts (HTML/CSS/JS/Python/SVG): MIT License (see ./LICENSE-CODE.md)
+    - Worldbuilding Lore & Setting Texts (wiki/**/*.md & lore copy): CC BY-NC-SA 4.0 (see ./LICENSE-CONTENT.md)
+-->
 <html lang="zh-CN">
 <head>
 <meta charset="UTF-8">
@@ -589,6 +596,7 @@ HTML_TEMPLATE = r'''<!DOCTYPE html>
       <button class="btn" id="mode3d" type="button">3D 军事地形沙盘</button>
       <button class="btn" id="btnRuler" type="button">测距工具</button>
       <button class="btn" id="btnReset" type="button">重置视图</button>
+      <a class="btn" id="btnWiki" href="./wiki/" style="text-decoration:none;display:inline-flex;align-items:center;border-color:rgba(216,122,52,0.55);color:#f0be8f;">世界观 Wiki</a>
       <button class="btn" id="btnToggleAside" type="button">收起档案</button>
     </div>
   </header>
@@ -2605,6 +2613,25 @@ window.addEventListener('resize', () => { resizeCanvas(); if (state.mode === '3d
 renderAside();
 resizeCanvas();
 fitToScreen();
+(function applyUrlParams() {
+  try {
+    const sp = new URLSearchParams(window.location.search);
+    const reqMode = sp.get('mode');
+    const reqPoi = sp.get('poi');
+    if (reqMode === 'sat' || reqMode === 'paper' || reqMode === '3d') {
+      setViewMode(reqMode);
+    }
+    if (reqPoi) {
+      const target = MAP_DATA.pois.find(p => (p.code && p.code.toLowerCase() === reqPoi.toLowerCase()) || p.id === reqPoi);
+      if (target) {
+        setTimeout(() => {
+          selectPoi(target.id, true, reqMode === '3d');
+          openDrawerOnMobileIfCollapsed();
+        }, reqMode === '3d' ? 220 : 60);
+      }
+    }
+  } catch (_) {}
+})();
 </script>
 </body>
 </html>

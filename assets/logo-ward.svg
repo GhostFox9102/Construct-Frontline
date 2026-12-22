@@ -1,0 +1,15 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 120 120" width="120" height="120" aria-label="W.A.R.D. Watch and Recovery Directorate">
+  <defs>
+    <linearGradient id="wardGrad" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#e36459"/>
+      <stop offset="100%" stop-color="#8a2720"/>
+    </linearGradient>
+  </defs>
+  <polygon points="60,6 108,33 108,87 60,114 12,87 12,33" fill="#181010" stroke="url(#wardGrad)" stroke-width="3.5"/>
+  <polygon points="60,15 100,38 100,82 60,105 20,82 20,38" fill="none" stroke="rgba(227,100,89,0.34)" stroke-width="1.2"/>
+  <path d="M26,56 Q60,28 94,56 Q60,84 26,56 Z" fill="none" stroke="url(#wardGrad)" stroke-width="3"/>
+  <polygon points="60,41 64,52 76,52 66,59 70,70 60,63 50,70 54,59 44,52 56,52" fill="#e36459"/>
+  <circle cx="60" cy="56" r="4" fill="#181010"/>
+  <line x1="30" y1="84" x2="90" y2="84" stroke="rgba(217,182,78,0.72)" stroke-width="2"/>
+  <polygon points="46,92 60,100 74,92 60,96" fill="rgba(217,182,78,0.85)"/>
+</svg>

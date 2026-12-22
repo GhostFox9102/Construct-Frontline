@@ -1,20 +1,43 @@
-# 诺文斯克特别管制区 · 世界观互动沙盘 (v0.1.3)
+# 构装前线 · 世界观互动沙盘与开源战术百科 (v0.1.6)
 
-《构装前线》独立世界观静态展示站点，整合 **塔科夫军用纸图**、**卫星战术图** 与 **可旋转 3D 军事地形沙盘** 三视图，支持桌面端与手机/平板触控设备，可直接托管部署至 GitHub Pages + Cloudflare Pages。
+在线站点规划：`https://constructfrontline.ghostfoxdev.top/`
 
-## v0.1.3 更新内容
-- **3D 沙盘渲染修复**：修复 3D 容器样式注入与默认纸图模式下直切 3D 时卫星底图纹理缓存未初始化的问题。
-- **2D 地图多点触控**：新增双指捏合缩放 + 同步双指平移、单指直接点选地标（扩大触控命中半径，无需悬停）、空白处双击聚焦放大，以及 `touch-action: none` 防页面误滚。
-- **3D 沙盘多点触控**：新增单指旋转视角、双指捏合缩放 + 同步双指水平平移、双击拉近/复位、触控地标防误触拖动，并根据设备自动切换底部操作提示。
-- **移动端适配优化**：使用 `100dvh` 适配移动端浏览器地址栏，窄屏下工具栏/图层栏/机位栏支持横向顺滑滚动，手机端默认折叠档案抽屉、点击地标自动弹出详情，粗指针设备自动增大触控按钮热区。
+## 双轨开源协议（Dual-Track License）
 
-## 文件说明
-- `index.html`：单文件独立站点（可直接打开或托管部署）
-- `three.min.js`：本地化的 Three.js r128（3D 沙盘渲染引擎），站点完全离线可用，无任何 CDN 依赖
-- `.nojekyll`：禁用 GitHub Pages Jekyll 构建，加快发布
-- `build_tactical_map.py`：源码生成脚本（方便后续二次修改与重建；直接运行会在本目录重新生成 `index.html`，需 Python 3）
+本项目采用**代码与内容分离**的双轨开源授权：
 
-## GitHub Pages + Cloudflare Pages 快速部署
-1. 将本压缩包内全部文件推送至 GitHub 仓库根目录（`main` 分支）。
-2. 在 Cloudflare Dashboard → **Workers & Pages** → **Create** → **Pages** → **Connect to Git**，选择该仓库。
-3. 构建设置保持空白（Framework preset: `None`，Build command 留空，Build output directory 填 `/`），点击部署并绑定自定义域名即可实现 `git push` 自动同步更新。
+- **站点源码与脚本（MIT License）**：包含 `index.html`、`wiki/index.html`、`build_tactical_map.py` 及 `assets/*.svg` 等前端代码、交互逻辑、3D 沙盘渲染脚本与 SVG 徽标资源。详见 [LICENSE-CODE.md](./LICENSE-CODE.md)。
+- **世界观设定与文本内容（CC BY-NC-SA 4.0）**：包含 `wiki/**/*.md`、`wiki/index.html` 内嵌的世界观设定文本、地标档案、势力资料、机体参数与原创设定。须署名、非商业性使用、相同方式共享。详见 [LICENSE-CONTENT.md](./LICENSE-CONTENT.md)。
+
+> 部署说明：在仓库主页、页脚或二次发布页面中，请保留上述双轨协议说明（源码 MIT / 世界观设定 CC BY-NC-SA 4.0）及对应协议文件链接。
+
+## 站点结构与路由
+
+- **`/`（默认首页 `index.html`）**：诺文斯克特别管制区 2D/3D 互动战术沙盘（支持塔科夫纸图、卫星图、可旋转 3D 军事地形沙盘、移动端多点触控与 `?poi=` / `?mode=3d` 深链跳转），右上角设有 `世界观 Wiki` 入口直达 `./wiki/`。
+- **`/wiki/`（`wiki/index.html`）**：面向读者的游戏向战术资料库（Game Wiki），内嵌 35 篇模块化 Markdown 词条（按 `overview` / `locations` / `factions` / `constructs` / `mechanics` / `glossary` 六大分类整理），支持站内搜索、右侧属性卡与能力条、词条双向跳转及地图联动返回。
+- **`/assets/`**：阵营独立 SVG 徽标（`logo-cob.svg` 契约局 `C.O.B.` / `logo-ward.svg` 守望者 `W.A.R.D.`）。
+- **隐藏交互彩蛋**：
+  - 侧边栏底部 `SYS.AUTH: [GUEST]`（或连续点击左上角 `NSCZ · WIKI` 徽章 3 次）可打开阵营认证终端，切换 `第三方未知频段接入 (GUEST)` / `C.O.B.` / `W.A.R.D.`（状态保存在浏览器 `localStorage`），解锁 10 个核心词条的阵营加密情报。
+  - 快速连续点击顶部「百科首页」5 次可进入隐藏的创作者内部调试台（Debug 页，不出现在目录与搜索中）。
+
+## 目录清单
+
+- `index.html` — 首页战术地图与 3D 沙盘（MIT）
+- `wiki/index.html` — 游戏向世界观百科前端（MIT；内嵌设定文本为 CC BY-NC-SA 4.0）
+- `wiki/**/*.md` — 35 篇模块化世界观 Markdown 源文档（CC BY-NC-SA 4.0）
+- `assets/logo-cob.svg`、`assets/logo-ward.svg` — 阵营 SVG 徽标（MIT）
+- `build_tactical_map.py` — 战术地图构建脚本（MIT）
+- `LICENSE-CODE.md` — 代码 MIT 协议
+- `LICENSE-CONTENT.md` — 设定 CC BY-NC-SA 4.0 协议
+- `CONTRIBUTING.md` — 贡献与二创指南
+- `.nojekyll` — GitHub Pages 禁用 Jekyll 处理标识
+
+## 部署指南（GitHub Pages + Cloudflare Pages）
+
+1. 将本压缩包**根目录全部文件**原样推送至 GitHub 仓库（如 `main` 分支根目录），保留 `.nojekyll` 与相对目录结构（勿改动 `wiki/`、`assets/` 层级，否则 `./wiki/` 与 `../` 跳转会失效）。
+2. **Cloudflare Pages** 连接该仓库：
+   - Framework preset：`None`
+   - Build command：留空
+   - Build output directory：`/`
+3. 如使用 **GitHub Pages**，在 Settings → Pages 选择 `Deploy from a branch` → `main` / `/ (root)` 即可。
+4. 无需后端、无需 `npm install`、无需额外构建步骤，纯静态文件即可直接上线。

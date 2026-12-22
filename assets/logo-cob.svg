@@ -1,0 +1,15 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 120 120" width="120" height="120" aria-label="C.O.B. Contract Operations Bureau">
+  <defs>
+    <linearGradient id="cobGrad" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#6cc0e0"/>
+      <stop offset="100%" stop-color="#2c6985"/>
+    </linearGradient>
+  </defs>
+  <polygon points="60,6 106,24 100,78 60,114 20,78 14,24" fill="#0d171c" stroke="url(#cobGrad)" stroke-width="3.5"/>
+  <polygon points="60,14 98,29 93,74 60,104 27,74 22,29" fill="none" stroke="rgba(108,192,224,0.32)" stroke-width="1.2"/>
+  <path d="M36,44 L60,30 L84,44 L84,56 L60,42 L36,56 Z" fill="url(#cobGrad)"/>
+  <path d="M40,63 L60,51 L80,63 L80,72 L60,60 L40,72 Z" fill="rgba(108,192,224,0.72)"/>
+  <circle cx="60" cy="82" r="7.5" fill="none" stroke="#d87a34" stroke-width="2.4"/>
+  <line x1="60" y1="70" x2="60" y2="94" stroke="#d87a34" stroke-width="1.8"/>
+  <line x1="48" y1="82" x2="72" y2="82" stroke="#d87a34" stroke-width="1.8"/>
+</svg>
