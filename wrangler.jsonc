@@ -1,0 +1,9 @@
+{
+  // Cloudflare Workers 静态站点部署配置（git push 后自动构建部署）
+  "name": "construct-frontline",
+  "compatibility_date": "2026-12-01",
+  "assets": {
+    // 仓库根目录即站点根目录
+    "directory": "."
+  }
+}
